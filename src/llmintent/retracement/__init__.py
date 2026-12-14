@@ -8,12 +8,13 @@ from llmintent.retracement.ablation import (
     RetracementAblationRunner,
     run_retracement_ablation,
 )
-from llmintent.retracement.blocks import FocusGate, RetraceMerge
+from llmintent.retracement.blocks import ActivationCapGate, FocusGate, RetraceMerge
 from llmintent.retracement.config import RetracementConfig, RetracementMode
 from llmintent.retracement.perplexity import PerplexityResult, compute_perplexity, evaluate_perplexity, load_eval_texts
 from llmintent.retracement.transformer import RetracementState, RetracementTransformer
 
 __all__ = [
+    "ActivationCapGate",
     "FAST_RETRACEMENT_ABLATION",
     "FocusGate",
     "PerplexityResult",

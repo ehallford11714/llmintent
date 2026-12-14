@@ -149,6 +149,22 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["text"],
         },
     },
+    {
+        "name": "li_tripartite_intent",
+        "description": (
+            "Decompose a turn into Request Intent, Inferred User Intent (BSD), "
+            "and Model Actuation Intent, flagging over-refusal or refusal-bypass mismatches."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": _TEXT,
+                "user_intent_score": {"type": "number", "default": 0.0},
+                "actuation_score": {"type": "number", "default": 0.0},
+            },
+            "required": ["text"],
+        },
+    },
 ]
 
 
@@ -259,6 +275,15 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
             require_hf=backend == "hf",
         )
         return report.to_dict() if hasattr(report, "to_dict") else report
+    if name == "li_tripartite_intent":
+        from llmintent.user_model import decompose_tripartite_intent
+
+        rep = decompose_tripartite_intent(
+            text,
+            user_intent_score=float(args.get("user_intent_score", 0.0)),
+            actuation_score=float(args.get("actuation_score", 0.0)),
+        )
+        return rep.to_dict()
     return {"error": f"unknown tool: {name}", "tools": [t["name"] for t in MCP_TOOLS]}
 
 

@@ -1,25 +1,51 @@
 """J-space: verbalizable intent decoding inspired by Anthropic's Jacobian lens.
 
-Reference: Gurnee et al., "Verbalizable Representations Form a Global Workspace
-in Language Models" (Transformer Circuits, 2026).
-https://transformer-circuits.pub/2026/workspace/
+References:
+- Gurnee et al., "Verbalizable Representations Form a Global Workspace in Language Models" (2026)
+- Ayonrinde & Lindsey, "The J++ Lens" (Oct 2026)
+- Fields Institute AI Safety, "The Centered J-Lens" (Nov/Dec 2026)
+- "Verbalizable Representations Emerge Before Workspace Functions in Language Models" (arXiv:2612.06539, Dec 2026)
 """
 
-from llmintent.jspace.decode import IntentToken, decode_intents, logit_lens_decode
+from llmintent.jspace.decode import (
+    IntentToken,
+    centered_j_decode,
+    centered_j_decode_from_arrays,
+    centered_jspace_occupancy,
+    decode_intents,
+    logit_lens_decode,
+)
 from llmintent.jspace.decompose import SparseIntent, sparse_intent_decomposition
 from llmintent.jspace.regimes import LayerRegime, classify_layer_regimes
 from llmintent.jspace.trace import IntentTrace, build_intent_trace
-from llmintent.jspace.transport import TransportMaps, fit_transport_maps
+from llmintent.jspace.transport import (
+    JPPTransportMaps,
+    TransportMaps,
+    compute_corpus_residual_means,
+    fit_centered_jpp_from_arrays,
+    fit_jpp_transport_maps,
+    fit_transport_maps,
+)
+from llmintent.jspace.workspace_eval import WorkspaceTierReport, evaluate_workspace_tiers
 
 __all__ = [
     "IntentToken",
     "IntentTrace",
+    "JPPTransportMaps",
     "LayerRegime",
     "SparseIntent",
     "TransportMaps",
+    "WorkspaceTierReport",
     "build_intent_trace",
+    "centered_j_decode",
+    "centered_j_decode_from_arrays",
+    "centered_jspace_occupancy",
     "classify_layer_regimes",
+    "compute_corpus_residual_means",
     "decode_intents",
+    "evaluate_workspace_tiers",
+    "fit_centered_jpp_from_arrays",
+    "fit_jpp_transport_maps",
     "fit_transport_maps",
     "logit_lens_decode",
     "sparse_intent_decomposition",

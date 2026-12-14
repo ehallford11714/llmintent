@@ -1,0 +1,32 @@
+---
+description: How to read pole intensity, logit-lens region labels, and ablation deltas in llmintent. Do not call a density a circuit.
+alwaysApply: true
+---
+
+# Trace identity before circuit claims
+
+Qwen 27B NF4, 11 arithmetic families (55 forwards): inserting `5` lowered late numerical-pole intensity on 11/11. Changing to `10` was noise. `drop_noun` spiked layer 0 to 0.678 because the last token became a digit already on the pole. `swap_noun` (`cat`) moved late intensity more than any number edit. Logit-lens “olfactory” at 0.222 fired on `2` / `is`, not odor words. Compile was empty (`minus`/`equals` are not aliases). MisAlign stayed off.
+
+## Must check before a claim
+
+1. **Last-token identity.** If the last token is in the probe (digit on the numerical pole; noun on a semantic pole), a layer-0 spike is embedding cosine, not a hidden region.
+2. **Control edit.** A non-target edit (swap noun, drop function word) that moves the score as much as the target edit means the probe is leaky. Do not treat the target edit as causal.
+3. **Sign, not OR.** “Raised on average” requires the target edits to rise together. One tiny positive (`+0.00014`) plus a clear drop (`−0.0034` on 11/11) is “did not track the digit.”
+4. **Identify floor 0.18.** Below it: correlate only, region = workspace. At-or-above: still a token-to-alias match. Reject if top tokens are punctuation, digits, `is`/`what`/`if`/`vs`, or the last prompt token.
+5. **Compile is the trusted density.** Unmatched English drops. Empty compile means the atlas did not fire, even if logit-lens votes `vision`/`valence`.
+6. **Wording.** Weight-correlate / prior paint / imputed path. Never “layer is responsible,” “the model has olfactory,” or “number circuit.” Fly connectome stays an IV prior.
+7. **Entity persistence** is locked identity at birth (`llmintent.entity`). **Situation** is a world file that updates (`llmintent.worldfile`). Reasoning, as scored here, is that file: where the ball is after the last swap, not the cast list {1,2,3}. Name-lock is not state. Last-token residual is not an entity.
+8. **Bound state** locks `g` at pair completion. **In-stream bind** (`llmintent.instream`) writes that vector into residuals from the first member through the last token, after every block. Last-token paint is not in-stream. Overlay beside the stack is not in-stream.
+9. **Prediction bind** (`llmintent.predictbind`) is the gap the residual writes missed. Default is Bayesian inform: `p_post ∝ p_model · π_bind^λ` with λ entropy-scaled. `+gain` on member ids *directs* and stuttered 27B. Residual write is not prediction. In-stream write is not prediction.
+10. **Memory slot** (`llmintent.memslot`) is an extra token whose embedding is locked `g`, inserted before the last prompt piece. That is an added register, not residual paint. Query-only Bayes reads the lock at the first generated token. BoundState may grow when a new name is born; last token still cannot overwrite the same member set.
+
+```text
+# BAD  drop_noun pole 0.68 at L0 → arithmetic region
+# GOOD last token is "2"; L0 cosine with the digit pole is identity
+
+# BAD  olfactory 0.222 on tokens ("2", "is", "!") → identified neuropil
+# GOOD under or over floor, digit/function tokens are lexical leak
+
+# BAD  changed_number_10 Δ +0.00014 → numbers raise the pole
+# GOOD insert-5 down 11/11; 10 is noise; pole does not track surface digits
+```

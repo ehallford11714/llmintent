@@ -13,9 +13,15 @@ from llmintent.heighten import (
 )
 from llmintent.jspace import (
     IntentTrace,
+    JPPTransportMaps,
     TransportMaps,
+    WorkspaceTierReport,
     build_intent_trace,
+    centered_j_decode,
     classify_layer_regimes,
+    evaluate_workspace_tiers,
+    fit_centered_jpp_from_arrays,
+    fit_jpp_transport_maps,
     fit_transport_maps,
 )
 from llmintent.kernels import minimize_twin_barlow, per_layer_kl_profile
@@ -66,6 +72,51 @@ from llmintent.memslot import attach_memory_slot
 from llmintent.worldfile import WorldFile, apply_world
 from llmintent.predictbind import bayes_inform, greedy_generate, predict_from_bind
 from llmintent.spike import SpikeConfig, SpikePotentialBank, node_adjoint
+from llmintent.directions import (
+    DiscriminantFamily,
+    ReadWriteSelection,
+    fit_discriminant_family,
+    fit_linear_transfer_map,
+    select_read_write_directions,
+    transfer_probe_direction,
+    transfer_steer_direction,
+)
+from llmintent.monitors import (
+    AxialProbe,
+    LinearEnsembleProbe,
+    MLPEnsembleProbe,
+    TemporalSpikeMonitor,
+    evaluate_prefill_contrast,
+    fit_axial_probe,
+)
+from llmintent.actuation import (
+    MultiHorizonPlanProbe,
+    PRISMTransfer,
+    ToolCallSuppressionVector,
+    ToolPrototypeBank,
+    detect_refusal_tool_split,
+    extract_tool_call_vector,
+)
+from llmintent.user_model import (
+    BeliefStateProbe,
+    TripartiteIntentReport,
+    UserModelBSD,
+    decompose_tripartite_intent,
+    user_intent_refusal_audit,
+)
+from llmintent.anatomy.attribution import (
+    NativeAttributionResult,
+    compare_probe_vs_attribution,
+    intervention_attribution_scores,
+    localize_native_units_ig4,
+)
+from llmintent.live.monitor_runtime import (
+    BooleanCircuitMonitor,
+    LiveMonitorRouter,
+    MonitorPointSpec,
+    MonitorSignal,
+    load_monitor_specs,
+)
 
 __all__ = [
     "AnalysisReport",
@@ -131,6 +182,45 @@ __all__ = [
     "SpikeConfig",
     "SpikePotentialBank",
     "node_adjoint",
+    "JPPTransportMaps",
+    "WorkspaceTierReport",
+    "centered_j_decode",
+    "evaluate_workspace_tiers",
+    "fit_centered_jpp_from_arrays",
+    "fit_jpp_transport_maps",
+    "DiscriminantFamily",
+    "ReadWriteSelection",
+    "fit_discriminant_family",
+    "fit_linear_transfer_map",
+    "select_read_write_directions",
+    "transfer_probe_direction",
+    "transfer_steer_direction",
+    "AxialProbe",
+    "LinearEnsembleProbe",
+    "MLPEnsembleProbe",
+    "TemporalSpikeMonitor",
+    "evaluate_prefill_contrast",
+    "fit_axial_probe",
+    "MultiHorizonPlanProbe",
+    "PRISMTransfer",
+    "ToolCallSuppressionVector",
+    "ToolPrototypeBank",
+    "detect_refusal_tool_split",
+    "extract_tool_call_vector",
+    "BeliefStateProbe",
+    "TripartiteIntentReport",
+    "UserModelBSD",
+    "decompose_tripartite_intent",
+    "user_intent_refusal_audit",
+    "NativeAttributionResult",
+    "compare_probe_vs_attribution",
+    "intervention_attribution_scores",
+    "localize_native_units_ig4",
+    "BooleanCircuitMonitor",
+    "LiveMonitorRouter",
+    "MonitorPointSpec",
+    "MonitorSignal",
+    "load_monitor_specs",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -153,4 +243,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"

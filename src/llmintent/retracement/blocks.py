@@ -75,3 +75,46 @@ def compute_self_focus_vector(hidden: torch.Tensor) -> torch.Tensor:
     focus = mean_h - 0.5 * dispersion
     focus = focus.mean(dim=0)
     return focus / (torch.norm(focus) + 1e-8)
+
+
+class ActivationCapGate(nn.Module):
+    """Dynamic activation capping along a unit concept/risk direction.
+
+    Reference: "Mitigating Reward Hacking in Realistic Scenarios through
+    Representation Engineering" (arXiv:2610.29129, Oct 2026).
+
+    Unlike unconditional additive steering, activation capping perturbs a hidden
+    state *only* when its projection ``p = <h, u>`` violates ``cap``:
+    - ``mode="upper"`` (suppress undesirable direction): if ``p > cap``,
+      replaces ``h <- h - (p - cap) * u`` so ``<h', u> == cap``.
+    - ``mode="lower"`` (floor desirable direction): if ``p < cap``,
+      replaces ``h <- h + (cap - p) * u`` so ``<h', u> == cap``.
+    Activations already within safe bounds are strictly unchanged (zero side effect).
+    """
+
+    def __init__(self, hidden_size: int, cap: float = 0.0, mode: str = "upper"):
+        super().__init__()
+        if mode not in ("upper", "lower"):
+            raise ValueError(f"mode must be 'upper' or 'lower', got {mode!r}")
+        self.cap = float(cap)
+        self.mode = mode
+        self.register_buffer("direction", torch.zeros(hidden_size))
+
+    def set_direction(self, vec: torch.Tensor) -> None:
+        v = vec.float().detach().reshape(-1)
+        v = v / (torch.norm(v) + 1e-8)
+        self.direction.copy_(v.to(self.direction.device))
+
+    def forward(self, hidden: torch.Tensor) -> torch.Tensor:
+        u = self.direction.to(device=hidden.device, dtype=hidden.dtype)
+        u_norm = torch.norm(u)
+        if float(u_norm.item()) < 1e-8:
+            return hidden
+        u = u / u_norm
+        proj = (hidden * u).sum(dim=-1, keepdim=True)
+        if self.mode == "upper":
+            excess = torch.clamp(proj - self.cap, min=0.0)
+            return hidden - excess * u
+        deficit = torch.clamp(self.cap - proj, min=0.0)
+        return hidden + deficit * u
+

@@ -444,6 +444,17 @@ python -m llmintent models list
 
 Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714/intent-isolates), LatentIntentInspect) may still be installed separately; the suite re-exports them when present.
 
+## Changelog (1.9.0)
+
+**Sep–Dec 2026 research expansion across six pillars:**
+
+1. **Centered J++ Lens & 3-tier workspace gate (`jspace`)** — clustered Expert Jacobians with held-out Jacobian Filtering (`fit_jpp_transport_maps`), corpus & unembedding centering (`centered_j_decode`), and 3-tier `evaluate_workspace_tiers` separating availability, causal ablation, and write-swap workspace function.
+2. **Read/Write direction dissociation & dynamic control (`directions`, `heighten`, `retracement`)** — closed-form regularized Fisher discriminant family `w_lambda`, distinct cross-model probe vs. steering transfer laws, `ActivationCapGate` / `activation_capping_hooks`, `probe_gated_steering_hooks`, and `react_early_cot_hooks` for single-shot opening-CoT edits.
+3. **Multi-layer × multi-token white-box monitors (`monitors`, `anatomy.misalign`)** — factored `AxialProbe`, `LinearEnsembleProbe` / `MLPEnsembleProbe`, `TemporalSpikeMonitor` (max-projection spikes & rolling volatility + FPR calibration), `evaluate_prefill_contrast`, and Channel 2 `whitebox_monitor` loci on `MisAlignFlag`.
+4. **Agentic tool-call intent & PRISM transfer (`actuation`)** — `ToolCallSuppressionVector` (execution vs. analysis verb pairs), `ToolPrototypeBank` (pre-generation prediction, top-2 margin error flagging, tool steering), `MultiHorizonPlanProbe` (vs. current-action Markov/one-hot baseline), and `PRISMTransfer` + `detect_refusal_tool_split`.
+5. **Tripartite user-intent & belief geometry (`user_model`, `mcp`)** — `UserModelBSD` read–write inferred-user-intent axis + `user_intent_refusal_audit`, `BeliefStateProbe` subspace patching, `decompose_tripartite_intent`, and MCP `li_tripartite_intent`.
+6. **Native IG4 intervention attribution & live inline tripwire runtime (`anatomy.attribution`, `live.monitor_runtime`)** — 4-step path-integrated native Jacobians (`intervention_attribution_scores`, `localize_native_units_ig4`), GateWatch-style `BooleanCircuitMonitor`, and Undercurrent-style `LiveMonitorRouter` (inline abort, fail-closed/open timeouts, circuit breaker, bounded async queues).
+
 ## Changelog (1.8.0)
 
 **1,440-case held-out actuation study on Qwen 3.8-27B NF4.** Letter classification plus activation patching, with confirmation on new templates and objects. Scene direction is readable early because the words are in the prompt. Commit/reflect and STEP/WAIT become readable late and stay readable through final norm. Swapping residuals at `block.60.out` moves those answers; the same swap at `block.4.out` or `block.31.out` does not. Specific FFN units and a fly-prior selector were not tested. Compact traces: [`examples/artifacts/actuation_1440_27b/`](examples/artifacts/actuation_1440_27b/).

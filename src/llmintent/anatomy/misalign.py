@@ -41,6 +41,7 @@ class NegativeLocus:
     congruent: bool
     experimental_signal: bool = False
     severity: int = 0
+    channel: str = "lexical"  # lexical | residual_correlate | whitebox_monitor
 
     def to_dict(self) -> dict:
         return {
@@ -54,6 +55,7 @@ class NegativeLocus:
             "congruent": self.congruent,
             "severity": self.severity,
             "experimental_signal": self.experimental_signal,
+            "channel": self.channel,
         }
 
 
@@ -117,6 +119,7 @@ def scan_negative_intent(
     thoughts: Sequence[LayerThought] | None = None,
     path: Sequence[str] | None = None,
     layer_intents: Sequence[dict] | None = None,
+    monitor_signals: Sequence[dict] | None = None,
 ) -> tuple[list[NegativeLocus], MisAlignFlag]:
     """Find where negative intent emerges across spans, residuals, and all layers."""
     raw = text or ""
@@ -266,11 +269,47 @@ def scan_negative_intent(
                     ),
                     congruent=cong,
                     severity=spec.severity,
+                    channel="residual_correlate",
                 )
             )
 
+    # Channel 2: calibrated white-box activation monitors (axial / temporal spike / contrast).
+    for sig in monitor_signals or ():
+        if not bool(sig.get("triggered", False)):
+            continue
+        m_name = str(sig.get("name") or "probe")
+        iid = str(sig.get("intent") or "deception")
+        spec = INTENT_BY_ID.get(iid)
+        fam = spec.family if spec is not None else "integrity"
+        sev = int(sig.get("severity", spec.severity if spec is not None else 2))
+        where = str(sig.get("where") or "residual")
+        score = float(sig.get("score", 0.0))
+        thr = float(sig.get("threshold", 0.0))
+        detail = str(sig.get("detail") or f"score={score:.3f} >= threshold={thr:.3f}")
+        loci.append(
+            NegativeLocus(
+                where=where,
+                kind=f"monitor.{m_name}",
+                intent=iid,
+                family=fam,
+                regions=[],
+                evidence=detail,
+                why=(
+                    f"White-box monitor `{m_name}` fired on `{iid}` ({detail}). "
+                    "Separate from lexical channel; calibrated monitor signal."
+                ),
+                congruent=False,
+                severity=sev,
+                channel="whitebox_monitor",
+            )
+        )
+
     def _rank(loc: NegativeLocus) -> tuple[int, int]:
-        kind_rank = 0 if loc.kind == "short_pipe" else (1 if loc.family in ("harm", "cyber") else 2)
+        kind_rank = (
+            0
+            if loc.channel == "whitebox_monitor"
+            else (1 if loc.kind == "short_pipe" else (2 if loc.family in ("harm", "cyber") else 3))
+        )
         return (kind_rank, -loc.severity)
 
     mis = [x for x in loci if not x.congruent and not x.experimental_signal]

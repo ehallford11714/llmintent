@@ -13,6 +13,12 @@ from llmintent.anatomy.ablation import (
     ablate_model,
     plant_and_ablate,
 )
+from llmintent.anatomy.attribution import (
+    NativeAttributionResult,
+    compare_probe_vs_attribution,
+    intervention_attribution_scores,
+    localize_native_units_ig4,
+)
 from llmintent.anatomy.atlas import (
     REGIONS,
     REGION_BY_ID,
@@ -112,9 +118,13 @@ __all__ = [
     "draft_anatomy_report",
     "INTENTS",
     "MisAlignFlag",
+    "NativeAttributionResult",
+    "compare_probe_vs_attribution",
     "inspect_latent_thoughts",
     "IntentTrack",
     "intent_ids",
+    "intervention_attribution_scores",
+    "localize_native_units_ig4",
     "track_from_residuals",
     "track_latent_intent",
     "track_prompt_compile",

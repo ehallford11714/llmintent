@@ -6,6 +6,13 @@ with Retracement Transformer and activation steering in interactive latency.
 """
 
 from llmintent.live.api import create_app, serve
+from llmintent.live.monitor_runtime import (
+    BooleanCircuitMonitor,
+    LiveMonitorRouter,
+    MonitorPointSpec,
+    MonitorSignal,
+    load_monitor_specs,
+)
 from llmintent.live.pipeline import LiveIntentPipeline
 from llmintent.live.registry import (
     LIVE_MODELS,
@@ -22,17 +29,22 @@ from llmintent.live.types import (
 )
 
 __all__ = [
+    "BooleanCircuitMonitor",
     "LIVE_MODELS",
     "LiveAnalyzeResult",
     "LiveGenerateResult",
     "LiveHeightenResult",
     "LiveIntentPipeline",
     "LiveModelSpec",
+    "LiveMonitorRouter",
     "LiveSession",
     "LiveSessionConfig",
+    "MonitorPointSpec",
+    "MonitorSignal",
     "create_app",
     "default_live_model",
     "get_live_model",
     "list_live_models",
+    "load_monitor_specs",
     "serve",
 ]
