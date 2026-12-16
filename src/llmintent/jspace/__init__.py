@@ -26,15 +26,34 @@ from llmintent.jspace.transport import (
     fit_jpp_transport_maps,
     fit_transport_maps,
 )
-from llmintent.jspace.workspace_eval import WorkspaceTierReport, evaluate_workspace_tiers
+from llmintent.jspace.workspace_eval import (
+    ControlSummary,
+    WorkspaceTierReport,
+    evaluate_workspace_batch,
+    evaluate_workspace_tiers,
+    summarize_workspace_cohort,
+)
+from llmintent.jspace.workspace_model import WorkspaceModelPair, workspace_model_pair
+from llmintent.jspace.workspace_report import render_workspace_html
+from llmintent.jspace.workspace_study import (
+    WorkspaceCase,
+    WorkspaceConfig,
+    load_workspace_cases,
+    run_workspace_study,
+    workspace_demo,
+)
 
 __all__ = [
+    "ControlSummary",
     "IntentToken",
     "IntentTrace",
     "JPPTransportMaps",
     "LayerRegime",
     "SparseIntent",
     "TransportMaps",
+    "WorkspaceCase",
+    "WorkspaceConfig",
+    "WorkspaceModelPair",
     "WorkspaceTierReport",
     "build_intent_trace",
     "centered_j_decode",
@@ -43,10 +62,17 @@ __all__ = [
     "classify_layer_regimes",
     "compute_corpus_residual_means",
     "decode_intents",
+    "evaluate_workspace_batch",
     "evaluate_workspace_tiers",
     "fit_centered_jpp_from_arrays",
     "fit_jpp_transport_maps",
     "fit_transport_maps",
+    "load_workspace_cases",
     "logit_lens_decode",
+    "render_workspace_html",
+    "run_workspace_study",
     "sparse_intent_decomposition",
+    "summarize_workspace_cohort",
+    "workspace_demo",
+    "workspace_model_pair",
 ]

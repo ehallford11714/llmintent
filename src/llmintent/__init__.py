@@ -15,14 +15,23 @@ from llmintent.jspace import (
     IntentTrace,
     JPPTransportMaps,
     TransportMaps,
+    WorkspaceCase,
+    WorkspaceConfig,
     WorkspaceTierReport,
     build_intent_trace,
     centered_j_decode,
     classify_layer_regimes,
+    evaluate_workspace_batch,
     evaluate_workspace_tiers,
     fit_centered_jpp_from_arrays,
     fit_jpp_transport_maps,
     fit_transport_maps,
+    load_workspace_cases,
+    render_workspace_html,
+    run_workspace_study,
+    summarize_workspace_cohort,
+    workspace_demo,
+    workspace_model_pair,
 )
 from llmintent.kernels import minimize_twin_barlow, per_layer_kl_profile
 from llmintent.layers import build_layer_correspondence_map, summarize_layer_bands
@@ -184,6 +193,15 @@ __all__ = [
     "node_adjoint",
     "JPPTransportMaps",
     "WorkspaceTierReport",
+    "WorkspaceCase",
+    "WorkspaceConfig",
+    "evaluate_workspace_batch",
+    "load_workspace_cases",
+    "run_workspace_study",
+    "summarize_workspace_cohort",
+    "workspace_demo",
+    "workspace_model_pair",
+    "render_workspace_html",
     "centered_j_decode",
     "evaluate_workspace_tiers",
     "fit_centered_jpp_from_arrays",
@@ -243,4 +261,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.9.0"
+__version__ = "1.10.0rc1"

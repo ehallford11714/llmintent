@@ -511,40 +511,29 @@ def _offline_fns() -> list[Callable[[], ExperimentResult]]:
 
 
 def e_jspace_workspace_tiers() -> ExperimentResult:
-    """3-tier J-space gate separates available_only from workspace_functional (arXiv:2612.06539)."""
-    import numpy as np
+    """Check all six synthetic controls before accepting the intervention method."""
+    from llmintent.jspace import workspace_demo
 
-    from llmintent.jspace.workspace_eval import evaluate_workspace_tiers
-
-    dim = 16
-    rs = np.eye(dim)[0]
-    rd = np.eye(dim)[1]
-    hs = 2.0 * rs
-    hd = 2.0 * rd
-
-    # Model A: truly functional workspace (margin reads rs - rd)
-    rep_func = evaluate_workspace_tiers(
-        hs, hd, rs, rd, margin_fn=lambda h: float(h[0] - h[1]), seed=0
+    rows = workspace_demo()["results"]
+    mismatches = [
+        row["case_id"] for row in rows
+        if row["report"]["workspace_donor_confirmed"] != row["expected"]
+    ]
+    verdicts = {row["case_id"]: row["report"]["verdict"] for row in rows}
+    ok = (
+        not mismatches
+        and verdicts["Available only"] == "available_only"
+        and verdicts["Donor blind"] == "causal_not_writable"
     )
-    # Model B: available_only (margin depends on orthogonal hidden channel h[2], ignoring rs/rd)
-    rep_avail = evaluate_workspace_tiers(
-        hs + 2.0 * np.eye(dim)[2],
-        hd,
-        rs,
-        rd,
-        margin_fn=lambda h: float(h[2]),
-        seed=0,
-    )
-    ok = rep_func.verdict == "workspace_functional" and rep_avail.verdict == "available_only"
     return _finish(
         "jspace_workspace_tiers",
-        "3-tier J-space gate separates workspace_functional from available_only.",
+        "The strict gate distinguishes donor writing from source removal and nonspecific edits.",
         "method",
         ok,
-        metric=f"func={rep_func.verdict} avail={rep_avail.verdict}",
-        detail="Reproduces arXiv:2612.06539 separation between availability, ablation, and write-swap.",
-        if_survives="Keep 3-tier J-space gate before claiming workspace function.",
-        if_dies="Do not claim J-lens readouts are writable workspace variables.",
+        metric=f"{len(rows) - len(mismatches)}/{len(rows)} synthetic donor checks matched",
+        detail=f"Synthetic mechanisms only. Verdicts {verdicts}",
+        if_survives="Keep the intervention diagnostic for held-out model experiments.",
+        if_dies="Withhold donor-write claims pending a control audit.",
     )
 
 

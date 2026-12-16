@@ -163,17 +163,28 @@ class RegionConnectome:
                 break
         return False
 
-    def valid_instruments(self, endogenous: str) -> list[str]:
-        """Sensory (or upstream) regions that reach ``endogenous`` in the graph."""
-        out: list[str] = []
-        for rid in region_ids():
-            if rid == endogenous:
-                continue
-            if band_of(rid) != "sensory":
-                continue
-            if self.has_path(rid, endogenous):
-                out.append(rid)
-        return out
+    def valid_instruments(self, endogenous: str, *, outcome_region: str = "motor") -> list[str]:
+        """Screen sensory candidates for a central X under the wiring prior.
+
+        Direct shortcuts to the outcome or descending pathway disqualify Z
+        even when Z also reaches X. This screen cannot establish IV validity.
+        Use ``has_path`` to query connectivity alone.
+        """
+        if (
+            endogenous not in region_ids()
+            or band_of(endogenous) != "central"
+            or endogenous == outcome_region
+        ):
+            return []
+        return [
+            z
+            for z in region_ids()
+            if band_of(z) == "sensory"
+            and z != outcome_region
+            and not self.has_edge(z, outcome_region)
+            and not self.has_edge(z, "descending")
+            and self.has_path(z, endogenous)
+        ]
 
     def exclusion_violations(self) -> list[RegionEdge]:
         return [e for e in self.edges if e.exclusion_violation]
