@@ -1,0 +1,3 @@
+{"case_id":"capitals","group_id":"geography","source":"The capital of France is","donor":"The capital of Germany is","source_target":" Paris","donor_target":" Berlin","wrong_targets":[" Rome"]}
+{"case_id":"colors","group_id":"colors","source":"The color of grass is","donor":"The color of the sky is","source_target":" green","donor_target":" blue","wrong_targets":[" red"]}
+{"case_id":"opposites","group_id":"antonyms","source":"The opposite of hot is","donor":"The opposite of dry is","source_target":" cold","donor_target":" wet","wrong_targets":[" cool"]}

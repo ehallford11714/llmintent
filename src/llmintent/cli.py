@@ -49,8 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     from llmintent.suite_cli import add_suite_parsers, handle_suite_command, maybe_patch_trajectory_parser
+    from llmintent.workspace_cli import add_workspace_parsers, handle_workspace_command
 
     add_suite_parsers(sub)
+    add_workspace_parsers(sub)
 
     analyze = sub.add_parser("analyze", help="Analyze a single prompt")
     _add_model_args(analyze)
@@ -217,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--max-new-tokens", type=int, default=32)
 
     args = parser.parse_args(argv)
+
+    if args.command in {"workspace", "validate"}:
+        return handle_workspace_command(args, parser)
 
     suite_rc = handle_suite_command(args)
     if suite_rc is not None:

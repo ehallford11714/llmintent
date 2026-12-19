@@ -56,6 +56,39 @@ def test_connectome_flags_exclusion_violation():
     assert ("vision", "descending") in viol
     assert conn.has_path("olfactory", "associative")
     assert "olfactory" in conn.valid_instruments("associative")
+    assert conn.has_path("vision", "descending")
+    assert not conn.valid_instruments("descending")
+    assert not conn.valid_instruments("motor")
+    # Some sensory regions reach a central X as well as bypassing it.
+    assert conn.has_path("vision", "workspace")
+    assert conn.has_path("somatosensory", "workspace")
+    assert conn.valid_instruments("workspace") == ["olfactory"]
+
+
+def test_connectome_iv_keeps_paths_paired_and_honors_outcome():
+    from llmintent.anatomy.connectome import RegionConnectome
+    from llmintent.anatomy.iv_engine import connectome_iv
+
+    conn = RegionConnectome(
+        {
+            ("vision", "associative"): 1.0,
+            ("auditory", "valence"): 1.0,
+            ("associative", "descending"): 1.0,
+            ("valence", "descending"): 1.0,
+            ("descending", "motor"): 1.0,
+            ("vision", "motor"): 1.0,
+        }
+    )
+    assert conn.valid_instruments("associative") == []
+    assert connectome_iv({}, connectome=conn, mock_iv=True).instruments_used == ["auditory"]
+
+    # With descending as Y, the direct motor edge no longer leads to Y.
+    assert conn.valid_instruments("associative", outcome_region="descending") == ["vision"]
+    iv = connectome_iv({}, connectome=conn, outcome_region="descending", mock_iv=True)
+    assert {(edge.instrument, edge.source) for edge in iv.causation_edges} == {
+        ("region_vision", "region_associative"),
+        ("region_auditory", "region_valence"),
+    }
 
 
 def test_svd_recovers_planted_region_axes():

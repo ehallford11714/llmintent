@@ -27,6 +27,7 @@ Python library derived from the **SemanticExtractionLLms** research notebook. LL
 - [Source](#source)
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Donor-specific workspace experiments](#donor-specific-workspace-experiments)
 - [Model suite](#model-suite-qwen--mistral--minimax--glm)
 - [Full product suite](#full-product-suite)
 - [Research pipeline](#research-pipeline)
@@ -116,6 +117,17 @@ print(report.activation_layers)
 print(report.intensity_sweep.head())
 analyzer.cleanup()
 ```
+
+## Donor-specific workspace experiments
+
+The 1.10.0rc1 workspace tools measure what a donor write adds after the source direction is removed. Start with the six offline controls, then run paired prompts at preselected block outputs.
+
+```sh
+python -m llmintent workspace demo --output-dir artifacts/demo
+python -m llmintent workspace run --model distilgpt2 --layers 1 3 5 --cases examples/workspace_pairs.jsonl --output-dir artifacts/gpt
+```
+
+Inspect the HTML report or analyze the JSON and CSV. Add `--resume` to recover an interrupted model run. See [the experiment guide](docs/WORKSPACE.md) for directions, thresholds, grouping, CLI options and the Python API.
 
 ## Latent thought inspection (1.2.0+)
 
@@ -449,6 +461,12 @@ Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714
 ## Changelog (1.10.0)
 
 **Ten research pillars, ground-truth recovery, and circuit tracing.** Adds sparse dictionaries and superposition metrics, cross-layer transcoders and feature attribution graphs, dynamic anatomy (`Function = f(layer, token, context, task)`), model/checkpoint differencing, attention-guided and nonlinear steering, foundational causal/info/dynamics methods, and an automated scientist that keeps only experimentally supported hypotheses. `llmintent groundtruth` recovers planted mechanisms on a hand-wired sparse model and returns a null result for a mechanism that was never planted. See [`docs/PILLARS.md`](docs/PILLARS.md).
+
+This release also includes the 1.10.0rc1 workspace work:
+
+- Added strict donor-specific testing, matched random controls, reversal and wrong-donor checks, separate donor logits, and group bootstrap summaries. The old scalar callback remains available. Its default control budget changes from 5 to 99 and stricter criteria can change past verdicts.
+- Added batched PyTorch interventions, resumable studies, an offline control battery and standalone reports. Use `workspace_donor_confirmed` for strict results.
+- Restored `llmintent validate` and aligned the connectome candidate screen with the estimator’s direct-path exclusions. IV output now preserves each admissible instrument and target pair.
 
 ## Changelog (1.9.1)
 

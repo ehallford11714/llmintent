@@ -114,18 +114,13 @@ def connectome_iv(
     )
     indications = estimate_indication(table, min_abs=0.03)
 
-    # Restrict instruments to sensory regions with a path into a central X.
-    allowed_z: set[str] = set()
-    allowed_x: set[str] = set()
-    for rid in region_ids():
-        if band_of(rid) == "central":
-            for z in conn.valid_instruments(rid):
-                if conn.has_edge(z, outcome_region) or (
-                    band_of(z) == "sensory" and conn.has_edge(z, "descending")
-                ):
-                    continue
-                allowed_z.add(z)
-                allowed_x.add(rid)
+    allowed_pairs = {
+        (z, x)
+        for x in region_ids()
+        for z in conn.valid_instruments(x, outcome_region=outcome_region)
+    }
+    allowed_z = {z for z, _ in allowed_pairs}
+    allowed_x = {x for _, x in allowed_pairs}
 
     # Drop disallowed columns from a copy used for IV.
     keep_cols = [
@@ -143,6 +138,13 @@ def connectome_iv(
         notes=list(table.notes),
     )
     edges, iv_notes = estimate_layer_iv(iv_table, mock=mock_iv)
+    # The generic estimator crosses its Z and X columns. A path from Z1 to
+    # X1 and a path from Z2 to X2 do not justify reporting Z1 for X2.
+    edges = [
+        e for e in edges
+        if (table.column_meta[e.instrument]["region"], table.column_meta[e.source]["region"])
+        in allowed_pairs
+    ]
 
     ind_by: dict[str, float] = {}
     for s in indications:
