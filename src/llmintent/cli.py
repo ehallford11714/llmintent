@@ -239,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     transplant = sub.add_parser("transplant", help="Transplant donor nodes into a base state")
     nodes = sub.add_parser("nodes", help="Multi-granular node analysis")
     chunking = sub.add_parser("chunking", help="Chunk residual trajectories and graft a donor chunk")
+    mechcore = sub.add_parser("mechcore", help="MechanisticCore graph, intervention, and experiment suite")
     combos = sub.add_parser("combinations", help="Run the six combination experiments")
     combos.add_argument("--real", action="store_true", help="Load Qwen 27B for the ground-truth bridge")
 
@@ -320,6 +321,11 @@ def main(argv: list[str] | None = None) -> int:
         from llmintent.agents import agent_chunking
 
         print(json.dumps(agent_chunking(), indent=2))
+        return 0
+    if args.command == "mechcore":
+        from mechcore.suite import run_mechcore_suite
+
+        print(json.dumps(run_mechcore_suite(), indent=2))
         return 0
     if args.command == "shift":
         from llmintent.shift import run_shift_suite

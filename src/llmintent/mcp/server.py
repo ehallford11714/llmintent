@@ -281,7 +281,7 @@ MCP_TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "li_shift",
-        "description": "Distribution impact analysis, shift studies, and autopsy-under-shift.",
+        "description": "Distribution impact, advanced shift studies, GAE faithfulness gap, and autopsy-under-shift.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -307,6 +307,11 @@ MCP_TOOLS: list[dict[str, Any]] = [
     {
         "name": "li_nodes",
         "description": "Score nodes at neuron and block granularity.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_mechcore",
+        "description": "MechanisticCore computational graph, unified interventions, and controlled experiments.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -565,6 +570,10 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
         from llmintent.agents import agent_nodes
 
         return agent_nodes()
+    if name == "li_mechcore":
+        from mechcore.suite import run_mechcore_suite
+
+        return run_mechcore_suite()
     if name == "li_chunking":
         from llmintent.agents import agent_chunking
 

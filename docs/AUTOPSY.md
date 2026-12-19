@@ -56,3 +56,4 @@ MCP tool: `li_autopsy`.
 3. Combine autopsy with context restoration: score the isolated circuit in the intact context and in a resampled context.
 4. On the 5090, autopsy a public SAE decoder: keep dominant features, excise the rest, and remeasure reconstruction and task margin.
 5. Do not treat a successful isolated circuit as a closed mechanism until sufficiency, necessity, and the random control all hold.
+6. After a successful ID autopsy, rerun the kept circuit under the same OOD move as the full model. Report absolute OOD scores as well as the relative `survives_shift` flag. See [`SHIFT.md`](SHIFT.md).

@@ -59,20 +59,15 @@ def excise_nodes(
     baseline: np.ndarray | None = None,
 ) -> np.ndarray:
     """Excise nodes by zero or mean ablation."""
-    out = np.asarray(state, dtype=np.float64).copy()
-    idx = [int(i) for i in nodes]
-    if mode == "zero":
-        out[..., idx] = 0.0
-    elif mode == "mean":
-        if baseline is None:
-            fill = float(np.mean(out))
-            out[..., idx] = fill
-        else:
-            base = np.asarray(baseline, dtype=np.float64)
-            out[..., idx] = np.mean(base[..., idx], axis=0)
-    else:
-        raise ValueError(f"unknown excision mode: {mode}")
-    return out
+    from mechcore.core.node import NodeRef
+    from mechcore.interventions.ops import Ablate
+
+    return Ablate(
+        target=NodeRef(component="custom", tensor="state"),
+        mode=mode,
+        indices=tuple(int(i) for i in nodes),
+        baseline=baseline,
+    ).apply(state)
 
 
 def excise_path(states: Sequence[np.ndarray], path: Sequence[int]) -> list[np.ndarray]:
@@ -91,11 +86,14 @@ def transplant_nodes(
     nodes: Sequence[int],
 ) -> np.ndarray:
     """Graft donor node values into the base state."""
-    out = np.asarray(base, dtype=np.float64).copy()
-    src = np.asarray(donor, dtype=np.float64)
-    idx = [int(i) for i in nodes]
-    out[..., idx] = src[..., idx]
-    return out
+    from mechcore.core.node import NodeRef
+    from mechcore.interventions.ops import Patch
+
+    return Patch(
+        target=NodeRef(component="custom", tensor="state"),
+        source=donor,
+        indices=tuple(int(i) for i in nodes),
+    ).apply(base)
 
 
 def node_analysis(

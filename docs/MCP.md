@@ -52,12 +52,13 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_high_value` | Real-model recovery, backup repair, causal intention, public SAE eval |
 | `li_combinations` | Six combination experiments with patch/ablation evidence |
 | `li_autopsy` | Surgical weight prune, then isolated study of kept vs excised tissue |
-| `li_shift` | Distribution impact analysis and shift studies |
+| `li_shift` | Distribution impact, advanced shift studies, GAE gap, length-matched ranking, autopsy-under-shift |
 | `li_surgery` | Excision, transplant, node analysis, and chunking |
 | `li_excision` | Node or path excision |
 | `li_transplant` | Donor-to-base transplant |
 | `li_nodes` | Multi-granular node analysis |
 | `li_chunking` | Residual chunking and graft |
+| `li_mechcore` | Computational graph, unified interventions, and controlled experiments |
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 

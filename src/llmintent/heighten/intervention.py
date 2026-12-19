@@ -70,32 +70,17 @@ def steering_hooks(
     coefficient: float,
 ):
     """Register forward hooks that add steering_vector to the last token hidden state."""
+    from mechcore.instrumentation.hooks import add_direction, intervene_hooks
+
     layers = get_transformer_layers(bundle.model)
-    handles: list[torch.utils.hooks.RemovableHandle] = []
     vec = steering_vector.float()
-
-    def _make_hook():
-        def hook(_module, _inp, out):
-            if isinstance(out, tuple):
-                hidden = out[0]
-                hidden = hidden.clone()
-                hidden[:, -1, :] = hidden[:, -1, :] + coefficient * vec.to(hidden.device)
-                return (hidden,) + out[1:]
-            hidden = out.clone()
-            hidden[:, -1, :] = hidden[:, -1, :] + coefficient * vec.to(hidden.device)
-            return hidden
-
-        return hook
-
+    writers = {}
     for idx in layer_indices:
         idx = max(0, min(idx, len(layers) - 1))
-        handles.append(layers[idx].register_forward_hook(_make_hook()))
+        writers[idx] = lambda hidden, _vec=vec: add_direction(hidden, _vec, coefficient)
 
-    try:
+    with intervene_hooks(layers, writers):
         yield
-    finally:
-        for h in handles:
-            h.remove()
 
 
 # Backward-compatible alias

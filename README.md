@@ -463,6 +463,14 @@ Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714
 
 `llmintent autopsy` surgically prunes weights, then studies the kept circuit and the excised tissue in isolation. Sufficiency, necessity, and a random-mask control are required. See [`docs/AUTOPSY.md`](docs/AUTOPSY.md).
 
+## Changelog (1.15.0)
+
+**MechanisticCore.** Adds a reusable computational-graph layer for addressing, traces, interventions, and experiments. LLMIntent surgery, interchange patching, and residual steering now call that engine. Write-up: [`docs/MECHCORE.md`](docs/MECHCORE.md). CLI: `llmintent mechcore`. MCP: `li_mechcore`.
+
+## Changelog (1.14.0)
+
+**Advanced shift studies.** Expands `llmintent shift` from output-law diagnostics to faithfulness-gap geometry, GAE dictionary realignment, difficulty-sparsity curves, Marchenko-Pastur tracking, length-matched pathway scores, backward-ranking checks, CARE concept splits, SAE feature recruitment, covariate versus concept shift, and measured autopsy-under-shift. Write-up: [`docs/SHIFT.md`](docs/SHIFT.md).
+
 ## Changelog (1.13.0)
 
 **Autopsy, shift studies, and surgical analysis.** Adds weight autopsy, distribution-impact and shift studies, excision, transplant, multi-granular node analysis, and residual chunking. Each technique is bridged to research and exposed through CLI, dedicated agents, and MCP tools `li_autopsy`, `li_shift`, `li_surgery`, `li_excision`, `li_transplant`, `li_nodes`, and `li_chunking`. Rationales: [`docs/AUTOPSY.md`](docs/AUTOPSY.md), [`docs/SHIFT.md`](docs/SHIFT.md), [`docs/SURGERY.md`](docs/SURGERY.md).

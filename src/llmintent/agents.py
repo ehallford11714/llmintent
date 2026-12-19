@@ -208,6 +208,12 @@ def agent_nodes() -> dict[str, Any]:
     }
 
 
+def agent_mechcore() -> dict[str, Any]:
+    from mechcore.suite import run_mechcore_suite
+
+    return _agent("mechcore", "Computational graph, interventions, and experiments", run_mechcore_suite)
+
+
 def agent_chunking() -> dict[str, Any]:
     from llmintent.surgery import run_surgery_suite
 
@@ -245,6 +251,7 @@ AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "transplant": agent_transplant,
     "nodes": agent_nodes,
     "chunking": agent_chunking,
+    "mechcore": agent_mechcore,
 }
 
 

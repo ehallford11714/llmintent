@@ -34,15 +34,18 @@ def interchange_intervention(
     indices: Sequence[int] | None = None,
 ) -> np.ndarray:
     """Swap selected coordinates of ``base`` with ``source`` (interchange intervention)."""
-    out = np.asarray(base, dtype=np.float64).copy()
+    from mechcore.core.node import NodeRef
+    from mechcore.interventions.ops import Patch
+
+    out = np.asarray(base, dtype=np.float64)
     src = np.asarray(source, dtype=np.float64)
     if out.shape != src.shape:
         raise ValueError(f"shape mismatch {out.shape} vs {src.shape}")
-    if indices is None:
-        return src.copy()
-    idx = np.asarray(list(indices), dtype=np.int64)
-    out[..., idx] = src[..., idx]
-    return out
+    return Patch(
+        target=NodeRef(component="custom", tensor="state"),
+        source=src,
+        indices=None if indices is None else tuple(int(i) for i in indices),
+    ).apply(out)
 
 
 def causal_scrubbing(
