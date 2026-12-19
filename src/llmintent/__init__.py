@@ -148,6 +148,7 @@ from llmintent.hardware import feasibility_plan, probe_hardware
 from llmintent.iterate import run_iterative_build
 from llmintent.localize import run_localization_suite
 from llmintent.scope import open_problems, run_scope_suite
+from llmintent.internal_logits import interpret_logit_stack, run_internal_logit_demo
 
 __all__ = [
     "AnalysisReport",
@@ -288,6 +289,8 @@ __all__ = [
     "run_localization_suite",
     "open_problems",
     "run_scope_suite",
+    "interpret_logit_stack",
+    "run_internal_logit_demo",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -310,4 +313,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.11.0"
+__version__ = "1.12.0"

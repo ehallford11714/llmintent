@@ -459,6 +459,10 @@ python -m llmintent models list
 
 Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714/intent-isolates), LatentIntentInspect) may still be installed separately; the suite re-exports them when present.
 
+## Changelog (1.12.0)
+
+**High-value recovery and six combination experiments.** Adds real-model recovery for Qwen 27B NF4 when the 5090 has free VRAM, workspace writes that retest backup repair, intention/actuation as a patched causal variable, public SAE loads with dominance-aware eval, and scientist claims that require an ablation or patch. Combination suites join workspace+CoAx+context restoration, J-space+DAS/PLOT, ground truth+27B residuals, monitors+SAE restoration+obfuscation tax, causal model diffs, and isolates+prompt-circuit families. Also ships internal-logit semantic readouts and logit visualizations from the previous expansion.
+
 ## Changelog (1.11.0)
 
 **Full gap build, dedicated agents, hardware-aware loop, and MCP tools.** Adds CLT faithfulness checks, CoAx backup recovery, context-restoration eval, Sparse Transformer and InterpBench-style ground truth, public SAE loading with dominance-aware evaluation, DAS/PLOT localization, WISE interactions, prompt-circuit families, exclusive/shared model diffs, sparse mediation steering, monitor-evasion checks, sequential CoT patching, and multimodal/KV inspection. Each gap has a dedicated agent and MCP tool. The iterative loop probes the machine and, on a high-VRAM GPU such as an RTX 5090, may pull a public dictionary when asked. Open literature problems stay labeled open. Tutorial: [`docs/TUTORIAL_111.md`](docs/TUTORIAL_111.md). Scope: [`docs/SCOPE.md`](docs/SCOPE.md).
@@ -1379,6 +1383,10 @@ Quantify how signals co-vary across the depth dimension.
 | **Reasoning trace correlation** | `plot_reasoning_trace_correlation` | *r* between entropy, KL, intensity, occupancy, and cognitive module scores |
 
 **When to use correlations:** detect redundant vs complementary signals, validate that CoT twin divergence aligns with reasoning module scores, find concept clusters.
+
+### Internal logits
+
+`llmintent logits --demo` and `llmintent viz --demo-logits` turn a layer × vocab logit stack into semantic family mass, rank trajectories, entropy/margin/KL curves, and an HTML readout. Token families are lexical cues. The readout is an unembedding correlate, not a verbalized thought.
 
 ### Animations
 

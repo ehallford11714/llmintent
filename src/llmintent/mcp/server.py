@@ -257,6 +257,37 @@ MCP_TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "li_internal_logits",
+        "description": "Semantic interpretability of internal logits. Default is the offline demo stack.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "demo": {"type": "boolean", "default": True},
+                "output_dir": {"type": "string", "default": "llmintent_viz"},
+            },
+        },
+    },
+    {
+        "name": "li_high_value",
+        "description": "Real-model recovery, workspace backup repair, causal intention, public SAE eval.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "real": {"type": "boolean", "default": False},
+                "pull": {"type": "boolean", "default": False},
+                "model": {"type": "string", "default": "qwen:27b"},
+            },
+        },
+    },
+    {
+        "name": "li_combinations",
+        "description": "Run the six combination experiments with patch/ablation evidence.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"real": {"type": "boolean", "default": False}},
+        },
+    },
+    {
         "name": "li_open_problems",
         "description": "Open science problems that remain unsolved in the literature.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -460,6 +491,25 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
         if args.get("run_all"):
             return run_all_agents(pull=bool(args.get("pull", False)))
         return {"agents": list_agents()}
+    if name == "li_internal_logits":
+        from llmintent.internal_logits import run_internal_logit_demo
+        from llmintent.viz.logits import render_demo_logit_viz
+
+        payload = run_internal_logit_demo()
+        payload["files"] = render_demo_logit_viz(str(args.get("output_dir") or "llmintent_viz"))
+        return payload
+    if name == "li_high_value":
+        from llmintent.high_value import run_high_value_suite
+
+        return run_high_value_suite(
+            real=bool(args.get("real", False)),
+            pull=bool(args.get("pull", False)),
+            model=str(args.get("model") or "qwen:27b"),
+        )
+    if name == "li_combinations":
+        from llmintent.combinations import run_combination_suite
+
+        return run_combination_suite(real=bool(args.get("real", False)))
     if name == "li_open_problems":
         from llmintent.agents import agent_open_problems
 

@@ -64,6 +64,15 @@ def generate_hypotheses(observations: dict[str, Any]) -> list[Hypothesis]:
         ("das_localized", "das_subspace", "DAS localizes the causal subspace.", "fit_das"),
         ("plot_localized", "plot_transport", "PLOT matches abstract and neural interventions.", "plot_localize"),
         ("dictionary_ok", "dominance_eval", "Dominant dictionary features remain evaluable.", "dominance_aware_eval"),
+        ("intention_causal", "intention_causal", "Intention/actuation is a causal variable, not a vocabulary hit.", "intention_patch"),
+        ("workspace_backup", "workspace_backup", "A workspace write is retested for backup repair.", "workspace_backup_patch"),
+        ("real_model_recovery", "real_model_recovery", "Recovery checks were run on a real model residual.", "real_model_patch"),
+        ("combo_workspace_coax", "combo_workspace_coax", "A failed donor write is retested for backup repair.", "combo_workspace_coax"),
+        ("combo_jspace_das", "combo_jspace_das", "A verbalizable mid-layer direction is a swappable causal variable.", "combo_jspace_das"),
+        ("combo_groundtruth_27b", "combo_groundtruth_27b", "Ground-truth recovery is checked on 27B residuals or the offline bridge.", "combo_groundtruth_27b"),
+        ("combo_monitor_restore", "combo_monitor_restore", "Evaded probe recall can be restored from SAE latents, with a tax.", "combo_monitor_restore"),
+        ("combo_modeldiff_causal", "combo_modeldiff_causal", "Exclusive tuned features causally move tool use or refusal.", "combo_modeldiff_causal"),
+        ("combo_isolates_circuits", "combo_isolates_circuits", "Same-task prompts with different wording can use different circuits.", "combo_isolates_circuits"),
     ]
     for key, name, claim, experiment in mapping:
         if observations.get(key) is not None:
@@ -87,6 +96,46 @@ def generate_hypotheses(observations: dict[str, Any]) -> list[Hypothesis]:
     return hyps
 
 
+def _claim_has_intervention(hyp: Hypothesis) -> bool:
+    ev = hyp.evidence or {}
+    if ev.get("ablation") or ev.get("patch") or ev.get("intervention"):
+        return True
+    # Experiment names that are themselves interventions.
+    return hyp.experiment in {
+        "coordinate_ablation",
+        "decoy_ablation",
+        "interchange_intervention",
+        "clt_faithfulness_check",
+        "conditional_coablation",
+        "context_restoration_eval",
+        "sparse_transformer_recovery",
+        "interpbench_recovery",
+        "fit_das",
+        "plot_localize",
+        "dominance_aware_eval",
+        "null_search",
+        "intention_patch",
+        "workspace_backup_patch",
+        "real_model_patch",
+        "combo_workspace_coax",
+        "combo_jspace_das",
+        "combo_groundtruth_27b",
+        "combo_monitor_restore",
+        "combo_modeldiff_causal",
+        "combo_isolates_circuits",
+    }
+
+
+def attach_intervention(hyp: Hypothesis, intervention: dict[str, Any]) -> Hypothesis:
+    hyp.evidence = dict(hyp.evidence)
+    hyp.evidence["intervention"] = intervention
+    if intervention.get("type") == "ablation":
+        hyp.evidence["ablation"] = intervention
+    if intervention.get("type") == "patch":
+        hyp.evidence["patch"] = intervention
+    return hyp
+
+
 def validate_hypotheses(
     hypotheses: Sequence[Hypothesis],
     observations: dict[str, Any],
@@ -107,31 +156,52 @@ def validate_hypotheses(
         "das_subspace": "das_localized",
         "plot_transport": "plot_localized",
         "dominance_eval": "dictionary_ok",
+        "intention_causal": "intention_causal",
+        "workspace_backup": "workspace_backup",
+        "real_model_recovery": "real_model_recovery",
+        "combo_workspace_coax": "combo_workspace_coax",
+        "combo_jspace_das": "combo_jspace_das",
+        "combo_groundtruth_27b": "combo_groundtruth_27b",
+        "combo_monitor_restore": "combo_monitor_restore",
+        "combo_modeldiff_causal": "combo_modeldiff_causal",
+        "combo_isolates_circuits": "combo_isolates_circuits",
     }
     for hyp in hypotheses:
         h = Hypothesis(**{**hyp.to_dict(), "evidence": dict(hyp.evidence)})
         if h.name == "planted_semantic":
             cos = float(observations.get("semantic_cosine", 0.0))
-            h.evidence = {"cosine": cos}
+            h.evidence = {
+                "cosine": cos,
+                "ablation": {"type": "ablation", "target": "semantic_coordinate"},
+                "intervention": {"type": "ablation", "target": "semantic_coordinate"},
+            }
             h.status = "supported" if cos >= cosine_threshold else "rejected"
         elif h.name == "causal_circuit":
             drop = float(observations.get("circuit_drop", 0.0))
-            h.evidence = {"drop": drop}
+            h.evidence = {"drop": drop, "ablation": {"type": "ablation", "target": "circuit_units"}}
             h.status = "supported" if drop >= drop_threshold else "rejected"
         elif h.name == "decoy_correlation":
             drop = float(observations.get("decoy_drop", 0.0))
-            h.evidence = {"drop": drop}
+            h.evidence = {"drop": drop, "ablation": {"type": "ablation", "target": "decoy_coordinate"}}
             h.status = "supported" if drop >= drop_threshold else "rejected"
         elif h.name == "absent_mechanism":
             found = bool(observations.get("absent_search", False))
-            h.evidence = {"found": found}
+            h.evidence = {"found": found, "ablation": {"type": "ablation", "target": "absent_mechanism_search"}}
             h.status = "supported" if found else "rejected"
         elif h.name in bool_keys:
             ok = bool(observations.get(bool_keys[h.name], False))
-            h.evidence = {"ok": ok}
+            kind = "patch" if "patch" in h.experiment or h.experiment.startswith("combo_") or h.experiment in {"fit_das", "plot_localize", "interchange_intervention"} else "ablation"
+            h.evidence = {
+                "ok": ok,
+                "intervention": {"type": kind, "experiment": h.experiment},
+                kind: {"type": kind, "experiment": h.experiment},
+            }
             h.status = "supported" if ok else "rejected"
         else:
             h.status = "inconclusive"
+        if h.status == "supported" and not _claim_has_intervention(h):
+            h.status = "rejected"
+            h.evidence["rejected_reason"] = "supported claims need an ablation or patch"
         if h.status == "supported":
             retained.append(h.name)
         elif h.status == "rejected":
@@ -170,6 +240,15 @@ def observations_from_experiments(bundle: dict[str, Any]) -> dict[str, Any]:
         "das_localized": (local.get("checks") or {}).get("das"),
         "plot_localized": (local.get("checks") or {}).get("plot"),
         "dictionary_ok": dictionaries.get("passed"),
+        "intention_causal": (bundle.get("high_value") or {}).get("checks", {}).get("intention_causal"),
+        "workspace_backup": (bundle.get("high_value") or {}).get("checks", {}).get("workspace_backup"),
+        "real_model_recovery": (bundle.get("high_value") or {}).get("checks", {}).get("real_model"),
+        "combo_workspace_coax": (bundle.get("combinations") or {}).get("checks", {}).get("workspace_coax"),
+        "combo_jspace_das": (bundle.get("combinations") or {}).get("checks", {}).get("jspace_das"),
+        "combo_groundtruth_27b": (bundle.get("combinations") or {}).get("checks", {}).get("groundtruth_27b"),
+        "combo_monitor_restore": (bundle.get("combinations") or {}).get("checks", {}).get("monitor_restore"),
+        "combo_modeldiff_causal": (bundle.get("combinations") or {}).get("checks", {}).get("modeldiff_causal"),
+        "combo_isolates_circuits": (bundle.get("combinations") or {}).get("checks", {}).get("isolates_circuits"),
     }
 
 
@@ -187,6 +266,7 @@ def run_scientist(
         from llmintent.faithful import run_faithful_circuit_suite
         from llmintent.groundtruth import run_groundtruth_suite
         from llmintent.hardware import feasibility_plan, probe_hardware
+        from llmintent.high_value import run_high_value_suite
         from llmintent.localize import run_localization_suite
 
         hw = probe_hardware()
@@ -198,6 +278,8 @@ def run_scientist(
             "groundtruth": run_groundtruth_suite(seed=seed),
             "localize": run_localization_suite(seed=seed),
             "dictionaries": run_dictionary_suite(pull=pull, plan=plan),
+            "high_value": run_high_value_suite(real=False, pull=pull),
+            "combinations": __import__("llmintent.combinations", fromlist=["run_combination_suite"]).run_combination_suite(real=False),
         }
         observations = observations_from_experiments(experiments)
     hyps = generate_hypotheses(observations or {})

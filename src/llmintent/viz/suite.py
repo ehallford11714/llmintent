@@ -8,7 +8,7 @@ from pathlib import Path
 from llmintent.jspace.trace import IntentTrace, build_intent_trace
 from llmintent.models import ModelBundle
 from llmintent.trajectory import TrajectoryMapping, build_trajectory_mapping
-from llmintent.viz import animate, correlation, maps
+from llmintent.viz import animate, correlation, logits, maps
 
 
 @dataclass
@@ -158,6 +158,20 @@ class VisualizationSuite:
         path = str(self._ensure_dir() / filename)
         animate.animate_intent_grid(trace, save_path=path, **kwargs)
         return path
+
+    def save_logit_report(
+        self,
+        report,
+        *,
+        prefix: str = "internal_logits",
+    ) -> dict[str, str]:
+        out = self._ensure_dir()
+        return {
+            "heatmap": logits.save_logit_heatmap(report, str(out / f"{prefix}_families.png")),
+            "ranks": logits.save_rank_trajectories(report, str(out / f"{prefix}_ranks.png")),
+            "curves": logits.save_logit_curves(report, str(out / f"{prefix}_curves.png")),
+            "html": logits.render_logit_html(report, str(out / f"{prefix}.html")),
+        }
 
     def render_full_report(
         self,

@@ -17,6 +17,13 @@ from llmintent.viz.maps import (
     plot_reasoning_subspace,
     plot_trajectory_map,
 )
+from llmintent.viz.logits import (
+    render_demo_logit_viz,
+    render_logit_html,
+    save_logit_curves,
+    save_logit_heatmap,
+    save_rank_trajectories,
+)
 from llmintent.viz.suite import VisualizationSuite
 
 __all__ = [
@@ -32,4 +39,9 @@ __all__ = [
     "plot_reasoning_subspace",
     "plot_reasoning_trace_correlation",
     "plot_trajectory_map",
+    "render_demo_logit_viz",
+    "render_logit_html",
+    "save_logit_curves",
+    "save_logit_heatmap",
+    "save_rank_trajectories",
 ]

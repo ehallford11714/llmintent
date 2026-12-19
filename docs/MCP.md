@@ -48,6 +48,7 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_scope` | High/medium gap suite |
 | `li_agents` | List or run dedicated agents |
 | `li_open_problems` | Open science register |
+| `li_internal_logits` | Semantic readout of internal logits and HTML/PNG viz |
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 

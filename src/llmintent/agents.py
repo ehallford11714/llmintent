@@ -130,6 +130,18 @@ def agent_iterate(*, pull: bool = False, max_iters: int = 2) -> dict[str, Any]:
     }
 
 
+def agent_high_value(*, real: bool = False, pull: bool = False) -> dict[str, Any]:
+    from llmintent.high_value import run_high_value_suite
+
+    return _agent("high_value", "High-value real-model recovery", lambda: run_high_value_suite(real=real, pull=pull))
+
+
+def agent_combinations(*, real: bool = False) -> dict[str, Any]:
+    from llmintent.combinations import run_combination_suite
+
+    return _agent("combinations", "Six combination experiments", lambda: run_combination_suite(real=real))
+
+
 def agent_open_problems() -> dict[str, Any]:
     from llmintent.scope import open_problems
 
@@ -158,6 +170,8 @@ AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "hardware": agent_hardware,
     "iterate": agent_iterate,
     "open_problems": agent_open_problems,
+    "high_value": agent_high_value,
+    "combinations": agent_combinations,
 }
 
 

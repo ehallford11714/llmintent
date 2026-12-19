@@ -105,18 +105,26 @@ def main(argv: list[str] | None = None) -> int:
 
     viz = sub.add_parser("viz", help="Visualization suite: maps, correlations, animations")
     _add_model_args(viz)
-    viz.add_argument("--prompt", required=True)
+    viz.add_argument("--prompt", required=False, default=None)
     viz.add_argument("--twin-b", default=None)
     viz.add_argument("--concepts", nargs="*", default=[])
     viz.add_argument("--output-dir", default="llmintent_viz")
     viz.add_argument(
         "--type",
-        choices=["full", "trajectory-map", "morpheme-map", "subspace", "concept-corr", "reasoning-corr", "trajectory-anim", "subspace-anim", "intent-anim"],
+        choices=["full", "trajectory-map", "morpheme-map", "subspace", "concept-corr", "reasoning-corr", "trajectory-anim", "subspace-anim", "intent-anim", "logit-map", "logit-html"],
         default="full",
         help="Visualization type (default: full report)",
     )
     viz.add_argument("--blocks", action="store_true", help="Include morpheme map (requires GloVe)")
     viz.add_argument("--transport", action="store_true")
+    viz.add_argument("--demo-logits", action="store_true", help="Render the offline internal-logit demo without loading a model")
+
+    logits_cmd = sub.add_parser("logits", help="Semantic interpretability of internal logits")
+    logits_cmd.add_argument("--demo", action="store_true", help="Run the offline synthetic logit stack")
+    logits_cmd.add_argument("--output-dir", default="llmintent_viz")
+    _add_model_args(logits_cmd)
+    logits_cmd.add_argument("--prompt", default=None)
+    logits_cmd.add_argument("--track", nargs="*", default=[])
 
     heighten = sub.add_parser("heighten", help="Heightened reasoning via forced retrace")
     _add_model_args(heighten)
@@ -220,6 +228,12 @@ def main(argv: list[str] | None = None) -> int:
     agents.add_argument("--name", default=None, help="Agent name; omit to list")
     agents.add_argument("--all", action="store_true", help="Run every dedicated agent")
     agents.add_argument("--pull", action="store_true")
+    high = sub.add_parser("high-value", help="Real-model recovery, backup repair, causal intention, public SAE")
+    high.add_argument("--real", action="store_true", help="Load Qwen 27B NF4 when hardware allows")
+    high.add_argument("--pull", action="store_true")
+    high.add_argument("--model", default="qwen:27b")
+    combos = sub.add_parser("combinations", help="Run the six combination experiments")
+    combos.add_argument("--real", action="store_true", help="Load Qwen 27B for the ground-truth bridge")
 
     run_cmd = sub.add_parser("run", help="Quick text generation with a suite model")
     _add_model_args(run_cmd)
@@ -269,6 +283,16 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(run_agent(args.name, pull=bool(args.pull)), indent=2))
         else:
             print(json.dumps({"agents": list_agents()}, indent=2))
+        return 0
+    if args.command == "high-value":
+        from llmintent.high_value import run_high_value_suite
+
+        print(json.dumps(run_high_value_suite(real=bool(args.real), pull=bool(args.pull), model=args.model), indent=2))
+        return 0
+    if args.command == "combinations":
+        from llmintent.combinations import run_combination_suite
+
+        print(json.dumps(run_combination_suite(real=bool(args.real)), indent=2))
         return 0
 
     if args.command == "models":
@@ -449,7 +473,36 @@ def main(argv: list[str] | None = None) -> int:
             analyzer.cleanup()
         return 0
 
+    if args.command == "logits":
+        from llmintent.internal_logits import interpret_bundle_logits, run_internal_logit_demo
+        from llmintent.viz.logits import render_demo_logit_viz
+
+        if args.demo or not args.prompt:
+            payload = run_internal_logit_demo()
+            payload["files"] = render_demo_logit_viz(args.output_dir)
+            print(json.dumps(payload, indent=2))
+            return 0
+        from llmintent.suite import load_suite_model
+
+        bundle = load_suite_model(model=_resolve_cli_model(args), device=args.device)
+        report = interpret_bundle_logits(bundle, args.prompt, track=args.track or None)
+        print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
     if args.command == "viz":
+        if getattr(args, "demo_logits", False) or args.type in {"logit-map", "logit-html"}:
+            from llmintent.viz.logits import render_demo_logit_viz
+
+            files = render_demo_logit_viz(args.output_dir)
+            if args.type == "logit-map":
+                files = {k: v for k, v in files.items() if k != "html"}
+            if args.type == "logit-html":
+                files = {"html": files["html"]}
+            print(json.dumps({"output_dir": args.output_dir, "files": files}, indent=2))
+            return 0
+        if not args.prompt:
+            print("viz requires --prompt unless --demo-logits or a logit viz type is set", file=sys.stderr)
+            return 2
         from llmintent import LLMIntentAnalyzer
 
         load_glove = args.blocks or args.type == "morpheme-map"
