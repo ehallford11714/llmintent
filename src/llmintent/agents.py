@@ -208,6 +208,12 @@ def agent_nodes() -> dict[str, Any]:
     }
 
 
+def agent_hooks() -> dict[str, Any]:
+    from mechcore.pipeline import run_backend_pipelines
+
+    return _agent("hooks", "PyTorch and TensorFlow hook pipelines", run_backend_pipelines)
+
+
 def agent_mechcore() -> dict[str, Any]:
     from mechcore.suite import run_mechcore_suite
 
@@ -252,6 +258,7 @@ AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "nodes": agent_nodes,
     "chunking": agent_chunking,
     "mechcore": agent_mechcore,
+    "hooks": agent_hooks,
 }
 
 

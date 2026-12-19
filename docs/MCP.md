@@ -59,6 +59,9 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_nodes` | Multi-granular node analysis |
 | `li_chunking` | Residual chunking and graft |
 | `li_mechcore` | Computational graph, unified interventions, and controlled experiments |
+| `li_identify` | Identify and anchor PyTorch or TensorFlow hook sites |
+| `li_hooks` | Hook backend status and pipeline report |
+| `li_pipeline` | Identify, hook, capture, and intervene on PyTorch or TensorFlow |
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 

@@ -5,25 +5,177 @@
 <h1 align="center">LLMIntent</h1>
 
 <p align="center">
-  <strong>Semantic extraction &amp; intent analysis for transformer LLMs</strong><br/>
-  Morphemes · trajectories · reasoning subspaces · J-space layer thoughts · cognitive kernels
+  <strong>A Python library for looking inside a language model and testing what it is doing</strong><br/>
+  Read hidden states · map layers · probe intent · intervene · keep only what survives a control
 </p>
 
 <p align="center">
   <a href="https://github.com/ehallford11714/llmintent">GitHub</a> ·
   <a href="https://pypi.org/project/llmintent/">PyPI</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#advanced-features">Features</a> ·
-  <a href="#visualization-suite">Visualization</a> ·
-  <a href="#examples">Examples</a>
+  <a href="#what-llmintent-is">What it is</a> ·
+  <a href="#why-it-was-built">Why it was built</a> ·
+  <a href="#what-it-can-do">What it can do</a> ·
+  <a href="#how-to-start">How to start</a> ·
+  <a href="#install">Install</a>
 </p>
 
 ---
 
-Python library derived from the **SemanticExtractionLLms** research notebook. LLMIntent extracts semantic structure from transformer **weights** and **runtime hidden states**: morpheme wells, semantic poles, layer pivots, chain-of-thought intensity, compaction metrics (SSO), J-space layer thoughts, cognitive module kernels, unified activation trajectories, and a full **visualization suite** (maps, correlation matrices, animations).
+## What LLMIntent is
+
+LLMIntent is a research library for transformer language models. You give it a model and a prompt. It records what happens inside the model while that prompt is processed, then helps you ask a harder question: which of those internal signals actually change the model's answer?
+
+A language model does not store a neat sentence that says "I am planning to refuse" or "I am retrieving the capital of France." It stores long lists of numbers, called hidden states or residuals, at every layer. Those numbers change as the prompt moves through the network. LLMIntent turns that stream into inspectable reports: which layers light up, which words or concepts become readable, which regions of a prompt seem to matter, and whether editing a hidden state changes the next token.
+
+The library works in two modes.
+
+1. **Offline / text mode.** Some tools only need the prompt. They split the English, tag likely intents, and build a structured report without downloading weights.
+2. **Model mode.** Other tools load a real transformer, capture activations, decode intermediate layers, and run interventions such as ablation, patching, steering, excision, or transplant.
+
+Both modes produce reports you can read as Markdown, JSON, tables, maps, or a live UI. The reports are evidence. They are useful when a later test confirms that the named internal piece is necessary or sufficient for the behavior.
+
+The current release also ships **MechanisticCore** (`mechcore`), a reusable instrumentation layer. MechanisticCore treats a model as a computational graph: named sites, captured states, PyTorch and TensorFlow hooks, interventions, and controlled experiments. LLMIntent is the first research application on that layer.
+
+## Why it was built
+
+Most people interact with a language model only through its output. That is enough to use the model. It is not enough to study it.
+
+Researchers, safety reviewers, and builders keep running into the same problems:
+
+- A model can mention a reason in its chain-of-thought and still have used a different internal path.
+- A hidden state can contain a readable signal that never affects the answer.
+- Two prompts that look similar can take different routes through the layers.
+- A steering vector or probe can look convincing until a random control does just as well.
+- Safety monitors often watch the final text, after the model has already committed to a plan.
+- An explanation trained on one input distribution can fail when the wording, length, or task changes.
+
+LLMIntent was built to make those questions operational. The original work started from the SemanticExtractionLLms notebook: extract semantic structure from weights and activations, compare direct answers with chain-of-thought, and visualize how a prompt matures across layers. The library then grew into a full investigation suite. It now includes intent tracking, anatomy maps, causal checks, circuit tools, surgery, monitors, shift studies, and a shared intervention engine.
+
+The design rule is simple. First measure. Then intervene. Then compare against a control. A correlate is a clue. A causal claim needs the model's behavior to change when that clue is edited, and not change when a matched dummy edit is applied.
+
+## What it can do
+
+### Read a prompt and a model
+
+- Load GPT-2, DistilGPT-2, and a curated suite of Qwen, Mistral, MiniMax, GLM, and Muse Glimmer models.
+- Run a prompt and collect per-layer entropy, intensity, decoded tokens, and hidden states.
+- Compare a direct prompt with a chain-of-thought twin and measure where the two runs diverge.
+- Decode intermediate layers with a logit lens or a fitted J-space / Jacobian lens, including transport maps that correct for rotation across depth.
+- Query a concept such as "subtraction" and rank the layers where that concept is most active.
+- Split a prompt into isolates, motifs, and a reasoning trajectory, and raise a MisAlign Flag when a negative or off-goal intent appears.
+
+### Map structure across depth
+
+- Mark activation pivots: where inference matures, where a workspace-like band peaks, and where the readout starts to match the final token.
+- Label each layer with a regime, a role, a top decoded intent, and a cognitive-module score.
+- Build one trajectory table that joins those signals so later plots and tests share the same source.
+- Compile a prompt onto a closed anatomy catalogue. The fly-connectome prior supplies eleven named regions and a wiring diagram used as an identification prior. Ablation checks whether driving one region versus another changes the output.
+- Track latent intent layer by layer by comparing a residual with prototype prompts for the same layer.
+
+### Test whether an internal signal matters
+
+- Ablate, patch, steer, excise, or transplant a chosen site and measure the change in logits or tokens.
+- Run donor-specific workspace writes with matched random controls, reversal checks, and wrong-donor checks.
+- Recover planted mechanisms on a hand-wired sparse model, and return a null result when the mechanism was never planted.
+- Diff two models or checkpoints and separate shared mechanisms from exclusive ones.
+- Study distribution shift: what breaks when the input distribution changes, and whether a circuit found on one set still works on another.
+- Autopsy a model by pruning weights, then studying the kept circuit and the removed tissue in isolation. Sufficiency, necessity, and a random-mask control are required.
+- Keep a scientist hypothesis only when an ablation or patch is attached.
+
+### Watch and intervene while a model runs
+
+- Force a retrace when reasoning looks diffuse, then remeasure focus.
+- Run a Retracement Transformer ablation that inserts hook-based focus gates at inference time.
+- Use the Live suite for interactive analyze / heighten / generate on small local models, with a FastAPI server and Streamlit UI.
+- Attach white-box monitors, tool-call intent probes, and a live tripwire runtime that can abort a generation when a watched signal fires.
+- Drive the same tools from the CLI, Python, dedicated agents, or MCP.
+
+### Share one intervention engine
+
+MechanisticCore (`mechcore`) is the computational-graph layer under the later releases. It identifies addressable nodes, captures traces, applies interventions, and checks PyTorch and TensorFlow hook parity. Surgery, patching, and steering call that engine so experiments address the same sites.
+
+The hook pipeline is:
+
+1. Identify leaf PyTorch modules or Keras layers.
+2. Give each site a stable `NodeRef` address.
+3. Attach capture or intervention hooks.
+4. Run the model.
+5. Check that an unmodified hooked run still matches the native forward.
+
+```powershell
+llmintent hooks --backend pytorch
+llmintent hooks --backend tensorflow
+llmintent mechcore
+```
+
+TensorFlow is optional. If it is not installed, the pipeline reports the backend as unavailable.
+
+### Let an agent run the same tools
+
+The MCP server exposes compile, anatomy, trajectory, autopsy, shift, surgery, MechanisticCore, and hook identification. An agent can ask `li_identify` which sites exist, `li_pipeline` to capture and intervene, and `li_scientist` to keep only hypotheses that carry an ablation or patch.
+
+## What it does not claim
+
+- A readable token in a middle layer is not proof of inner speech.
+- A fly-connectome region name is a research prior, not a statement that the transformer is a fly.
+- A sparse circuit that matches behavior can still be the wrong mechanism.
+- A shifted score is a diagnostic, not an explanation.
+- A successful probe is a candidate until an intervention and a control agree.
+
+## How a typical investigation works
+
+```text
+1. Choose a model and a prompt.
+2. Capture what the model does, layer by layer.
+3. Name candidate signals: a concept, a region, a circuit, a residual direction.
+4. Intervene on that candidate.
+5. Compare with a random or wrong-donor control.
+6. Keep the claim only if the behavior changes for the real intervention
+   and stays put for the control.
+```
+
+## What the reports mean
+
+LLMIntent reports three different kinds of statement. Mixing them is the usual way these studies go wrong.
+
+| Kind of statement | Example | What you may conclude |
+|-------------------|---------|------------------------|
+| Prompt compile | The looming sentence mentions vision and causal language | The English contains those cues |
+| Residual correlate | Layer 36 unembeds a danger-related token | That token is readable from the hidden state |
+| Intervention result | Patching layer 60 changes the answer, and a random patch does not | That site is causally involved in this behavior |
+
+Readable is useful. Causal is stronger. The library keeps both, and labels which one you have.
+
+## Who it is for
+
+- Researchers studying how transformers store, retrieve, and revise information across layers.
+- Safety and evaluation work that needs white-box monitors, intent traces, and intervention tests.
+- Builders who want a local toolkit for GPT-2-scale experiments, with a path up to larger quantized models when the GPU has room.
+- Agents that need MCP tools for compile, anatomy, trajectory, autopsy, shift, surgery, MechanisticCore, and hook pipelines.
+
+LLMIntent is a measurement and intervention toolkit. Training a new frontier model, certifying a deployed system, or treating a decoded token as inner speech are outside its scope.
+
+## How to start
+
+| If you want to... | Start here |
+|-------------------|------------|
+| Analyze one prompt on GPT-2 | [Quick start](#quick-start) |
+| Stay offline, with no weight download | `llmintent compile` and `llmintent anatomy` |
+| Load a larger local model | [Model suite](#model-suite-qwen--mistral--minimax--glm) |
+| Intervene on internals | `llmintent mechcore`, `llmintent hooks`, `llmintent surgery` |
+| Drive the tools from an agent | `llmintent mcp --install` and [`docs/MCP.md`](docs/MCP.md) |
+| See what a release added | The changelog entries below |
 
 ## Table of contents
 
+- [What LLMIntent is](#what-llmintent-is)
+- [Why it was built](#why-it-was-built)
+- [What it can do](#what-it-can-do)
+- [What it does not claim](#what-it-does-not-claim)
+- [How a typical investigation works](#how-a-typical-investigation-works)
+- [What the reports mean](#what-the-reports-mean)
+- [Who it is for](#who-it-is-for)
+- [How to start](#how-to-start)
 - [Source](#source)
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -77,8 +229,9 @@ pip install llmintent
 pip install "llmintent[viz]"      # maps & animations
 pip install "llmintent[live]"       # Streamlit UI + FastAPI
 pip install "llmintent[models]"     # accelerate stack for Qwen/Mistral/MiniMax/GLM suite
+pip install "llmintent[tensorflow]" # optional TensorFlow / Keras hook pipeline
 pip install "llmintent[suite]"      # prefer external intentisolates (vendored isolates always included)
-pip install "llmintent[all]"        # full research stack
+pip install "llmintent[all]"        # full research stack except optional TensorFlow
 ```
 
 ### From source (development)
@@ -102,6 +255,7 @@ Publishing to PyPI: see [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
 | `[benchmark]` | datasets | HellaSwag loading |
 | `[live]` | fastapi, uvicorn, streamlit | Real-time Live app + API |
 | `[models]` / `[hf]` / `[slm]` | transformers, torch, accelerate | Curated Qwen/Mistral/MiniMax/GLM suite |
+| `[tensorflow]` | tensorflow | Optional Keras hook pipeline |
 | `[suite]` / `[isolates]` | intentisolates (optional) | Prefer extractable isolates; core already vendors offline path |
 | `[nlp]` | stanza, spacy | Morpheme / lemma extraction |
 | `[embeddings]` | gensim | GloVe projection & weight semantics |
@@ -463,6 +617,10 @@ Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714
 
 `llmintent autopsy` surgically prunes weights, then studies the kept circuit and the excised tissue in isolation. Sufficiency, necessity, and a random-mask control are required. See [`docs/AUTOPSY.md`](docs/AUTOPSY.md).
 
+## Changelog (1.17.0)
+
+**PyTorch and TensorFlow hook pipelines.** Identifies leaf modules, anchors each site with a `NodeRef`, captures and intervenes through backend hooks, and checks native parity. MCP tools: `li_identify`, `li_hooks`, `li_pipeline`. CLI: `llmintent hooks`.
+
 ## Changelog (1.16.0)
 
 **MechanisticCore expansion.** Adds multiscale graph extraction, architecture templates, compressed/disk cache, numerical parity, matrix-free differentiation, feature spaces, circuit discovery, structural causal models, mediation, interactions, dose-response, programmable hypotheses, and the interpretability algebra. Write-up: [`docs/MECHCORE.md`](docs/MECHCORE.md).
@@ -711,6 +869,10 @@ llmintent anatomy --text "..." --model gpt2
 llmintent trajectory --text "I hear a song because a dark shape is looming."
 llmintent guide --text "I hear a song because a dark shape is looming."
 llmintent mcp --install
+llmintent mechcore
+llmintent hooks --backend pytorch
+llmintent hooks --backend tensorflow
+llmintent hooks --backend all
 
 llmintent viz --type trajectory-map --model gpt2 --prompt "Eight minus two equals" --output-dir out/
 llmintent viz --type subspace-anim --model gpt2 --prompt "Eight minus two equals"
@@ -735,7 +897,8 @@ llmintent viz --type subspace-anim --model gpt2 --prompt "Eight minus two equals
 | `benchmark` | HellaSwag SLM eval, retrace store, ablation compare |
 | `retracement` | Retracement Transformer perplexity & architecture ablation |
 | `anatomy` | Fly-connectome atlas, compile, IV, SVD, `Anatomy` graph, `trajectory`, MisAlign Flag |
-| `mcp` | Stdio MCP (`li_compile` / `li_anatomy` / `li_trajectory` / `li_draft`) |
+| `mcp` | Stdio MCP (`li_compile` / `li_anatomy` / `li_trajectory` / `li_draft` / `li_mechcore` / `li_identify` / `li_pipeline`) |
+| `mechcore` | Computational graph, hooks, interventions, and experiments |
 | `live` | Real-time Live suite — Phi-3, Qwen 0.5B, API + Streamlit UI |
 | `morphemes` | Lemma/morpheme extraction (Stanza, spaCy, polyglot) |
 | `projection` | GloVe ↔ model embedding projection matrix |

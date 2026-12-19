@@ -119,6 +119,24 @@ The 1.16 engine adds the next instrumentation and causal layers on the same grap
 
 These are runnable acceptance checks on planted mechanisms and the offline residual stack. They are not a claim of full TransformerLens coverage, distributed/remote execution, or independent external verification.
 
+## PyTorch and TensorFlow hooks
+
+The hook pipeline is:
+
+1. **Identify** leaf modules or Keras layers.
+2. **Anchor** each site with a `NodeRef` key.
+3. **Hook** forward / call outputs.
+4. **Capture** a trace, or **intervene** on an anchored site.
+5. **Verify** that unmodified hooked execution matches the native forward.
+
+```powershell
+llmintent hooks --backend pytorch
+llmintent hooks --backend tensorflow
+llmintent hooks --backend all
+```
+
+TensorFlow is optional at install time (`pip install "llmintent[tensorflow]"`). If it is not installed, identification reports the backend as unavailable and does not invent Keras hooks. When TensorFlow is present, the pipeline anchors each Keras layer and checks native parity.
+
 ## CLI and MCP
 
 ```powershell

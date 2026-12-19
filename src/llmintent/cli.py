@@ -240,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
     nodes = sub.add_parser("nodes", help="Multi-granular node analysis")
     chunking = sub.add_parser("chunking", help="Chunk residual trajectories and graft a donor chunk")
     mechcore = sub.add_parser("mechcore", help="MechanisticCore graph, intervention, and experiment suite")
+    hooks = sub.add_parser("hooks", help="Identify and run PyTorch or TensorFlow hook pipelines")
+    hooks.add_argument("--backend", default="pytorch", choices=["pytorch", "tensorflow", "all"])
     combos = sub.add_parser("combinations", help="Run the six combination experiments")
     combos.add_argument("--real", action="store_true", help="Load Qwen 27B for the ground-truth bridge")
 
@@ -321,6 +323,14 @@ def main(argv: list[str] | None = None) -> int:
         from llmintent.agents import agent_chunking
 
         print(json.dumps(agent_chunking(), indent=2))
+        return 0
+    if args.command == "hooks":
+        from mechcore.pipeline import run_backend_pipelines, run_hook_pipeline
+
+        if args.backend == "all":
+            print(json.dumps(run_backend_pipelines(), indent=2))
+        else:
+            print(json.dumps(run_hook_pipeline(backend=args.backend), indent=2))
         return 0
     if args.command == "mechcore":
         from mechcore.suite import run_mechcore_suite

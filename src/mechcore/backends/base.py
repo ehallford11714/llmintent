@@ -28,5 +28,10 @@ def backend_status() -> list[dict[str, Any]]:
         ),
         BackendStatus("nnsight", find_spec("nnsight") is not None, "optional NNsight adapter"),
         BackendStatus("jax", find_spec("jax") is not None, "optional JAX adapter"),
+        BackendStatus(
+            "tensorflow",
+            find_spec("tensorflow") is not None,
+            "optional TensorFlow / Keras hook adapter",
+        ),
     ]
     return [row.to_dict() for row in rows]

@@ -11,6 +11,7 @@ from mechcore.core.node import NodeRef
 from mechcore.core.state import State
 from mechcore.core.trace import Trace
 from mechcore.instrumentation.hooks import capture_hooks, intervene_hooks
+from mechcore.instrumentation.identify import identify_pytorch
 from mechcore.interventions.ops import Intervention
 
 
@@ -19,6 +20,16 @@ class TorchBackend:
         self.model = model
         self.layers = layers
         self.model_id = model_id
+
+    def identify(self) -> dict[str, Any]:
+        named = identify_pytorch(self.model) if hasattr(self.model, "named_modules") else []
+        if named:
+            return {"backend": "pytorch", "sites": named}
+        sites = []
+        for i, module in enumerate(self.layers):
+            ref = NodeRef(layer=i, component="residual", tensor="post")
+            sites.append({"anchor": ref.key(), "backend": "pytorch", "module": type(module).__name__, "ref": ref.to_dict()})
+        return {"backend": "pytorch", "sites": sites}
 
     def trace(self, inputs: torch.Tensor, *, prompt: str = "") -> Trace:
         store: dict[int, torch.Tensor] = {}

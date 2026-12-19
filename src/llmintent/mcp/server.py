@@ -315,6 +315,27 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "li_identify",
+        "description": "Identify and anchor PyTorch or TensorFlow hook sites with NodeRef keys.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"backend": {"type": "string", "default": "pytorch"}},
+        },
+    },
+    {
+        "name": "li_hooks",
+        "description": "Report hook backends, anchored sites, and pipeline status.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_pipeline",
+        "description": "Run the identify-hook-capture-intervene pipeline on PyTorch or TensorFlow.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"backend": {"type": "string", "default": "pytorch"}},
+        },
+    },
+    {
         "name": "li_chunking",
         "description": "Segment residual trajectories into chunks and graft a donor chunk.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -574,6 +595,23 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
         from mechcore.suite import run_mechcore_suite
 
         return run_mechcore_suite()
+    if name == "li_identify":
+        from mechcore.pipeline import TinyTorch, run_hook_pipeline
+
+        backend = str(args.get("backend") or "pytorch")
+        if backend == "pytorch":
+            from mechcore.instrumentation.identify import identify_model
+
+            return identify_model(TinyTorch(), backend="pytorch")
+        return run_hook_pipeline(backend=backend)
+    if name == "li_hooks":
+        from mechcore.pipeline import run_backend_pipelines
+
+        return run_backend_pipelines()
+    if name == "li_pipeline":
+        from mechcore.pipeline import run_hook_pipeline
+
+        return run_hook_pipeline(backend=str(args.get("backend") or "pytorch"))
     if name == "li_chunking":
         from llmintent.agents import agent_chunking
 
