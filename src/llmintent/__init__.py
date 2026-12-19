@@ -142,6 +142,12 @@ from llmintent.science import (
     fit_sparse_dictionary,
     interchange_intervention,
 )
+from llmintent.agents import list_agents, run_agent, run_all_agents
+from llmintent.faithful import run_faithful_circuit_suite
+from llmintent.hardware import feasibility_plan, probe_hardware
+from llmintent.iterate import run_iterative_build
+from llmintent.localize import run_localization_suite
+from llmintent.scope import open_problems, run_scope_suite
 
 __all__ = [
     "AnalysisReport",
@@ -272,6 +278,16 @@ __all__ = [
     "causal_abstraction_score",
     "fit_sparse_dictionary",
     "interchange_intervention",
+    "list_agents",
+    "run_agent",
+    "run_all_agents",
+    "run_faithful_circuit_suite",
+    "feasibility_plan",
+    "probe_hardware",
+    "run_iterative_build",
+    "run_localization_suite",
+    "open_problems",
+    "run_scope_suite",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -294,4 +310,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.10.0"
+__version__ = "1.11.0"

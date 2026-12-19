@@ -12,15 +12,19 @@ from typing import Any
 from llmintent.mcp.install import host_configs
 from llmintent.mcp.protocol import run_mcp_loop
 
-INSTRUCTIONS = """LLMIntent MCP — fly-connectome anatomy, isolates, latent inspect.
+INSTRUCTIONS = """LLMIntent MCP — anatomy, isolates, and 1.11 research agents.
 
 Typical loop:
 1. li_compile — closed region catalogue for a prompt
 2. li_anatomy — what each region does and how occupancy varies through spans
 3. li_draft — SLM/template (or your agent) writes the prose report
 4. Optional: li_isolates, li_motifs, li_iv, li_latent (rule backend stays offline)
+5. Research agents: li_hardware, li_iterate, li_faithful, li_groundtruth,
+   li_dictionaries, li_localize, li_scientist, li_self_repair, li_prompt_circuits,
+   li_modeldiff, li_steering, li_monitors, li_cot, li_multimodal, li_open_problems
 
 Do not claim fly neuropils inside the LLM. Residuals are correlates.
+Open science problems stay labeled open.
 """
 
 _TEXT = {"type": "string", "description": "Prompt or English to map"}
@@ -160,6 +164,104 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "li_hardware",
+        "description": "Probe GPU/CPU feasibility. A 5090 plan may pull public dictionaries.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_iterate",
+        "description": "Hardware-aware iterative interpretability loop.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pull": {"type": "boolean", "default": False},
+                "max_iters": {"type": "integer", "default": 2},
+            },
+        },
+    },
+    {
+        "name": "li_faithful",
+        "description": "CLT faithfulness, CoAx backup heads, and context-restoration eval.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_dictionaries",
+        "description": "Load local/public SAE dictionaries and run dominance-aware evaluation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"pull": {"type": "boolean", "default": False}},
+        },
+    },
+    {
+        "name": "li_localize",
+        "description": "DAS subspace handles and PLOT intervention-signature localization.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_scientist",
+        "description": "Run experiments and keep only supported mechanistic hypotheses.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"pull": {"type": "boolean", "default": False}},
+        },
+    },
+    {
+        "name": "li_self_repair",
+        "description": "CoAx backup recovery and WISE-style set interactions.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_prompt_circuits",
+        "description": "Cluster prompt-specific circuits rather than residual signatures.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_modeldiff",
+        "description": "Dedicated Feature Crosscoder exclusive/shared partitions with a causal check.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_steering",
+        "description": "Sparse mediation masks and GCM head scores.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_monitors",
+        "description": "Obfuscation attack, SAE-latent restoration, and obfuscation tax.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_cot",
+        "description": "Sequential CoT patching and scratchpad-versus-action scoring.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_multimodal",
+        "description": "Vision-language feature tracing and KV-cache reuse inspection.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_scope",
+        "description": "Run the high/medium gap suite and return the open-science register.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_agents",
+        "description": "List or run dedicated research agents.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Agent name; omit to run all"},
+                "pull": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "li_open_problems",
+        "description": "Open science problems that remain unsolved in the literature.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "li_tripartite_intent",
         "description": (
             "Decompose a turn into Request Intent, Inferred User Intent (BSD), "
@@ -293,6 +395,75 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
         from llmintent.pillars import list_pillars
 
         return list_pillars()
+    if name == "li_hardware":
+        from llmintent.agents import agent_hardware
+
+        return agent_hardware()
+    if name == "li_iterate":
+        from llmintent.agents import agent_iterate
+
+        return agent_iterate(pull=bool(args.get("pull", False)), max_iters=int(args.get("max_iters", 2)))
+    if name == "li_faithful":
+        from llmintent.agents import agent_faithful_circuits
+
+        return agent_faithful_circuits()
+    if name == "li_dictionaries":
+        from llmintent.agents import agent_dictionaries
+
+        return agent_dictionaries(pull=bool(args.get("pull", False)))
+    if name == "li_localize":
+        from llmintent.agents import agent_localize
+
+        return agent_localize()
+    if name == "li_scientist":
+        from llmintent.agents import agent_scientist
+
+        return agent_scientist(pull=bool(args.get("pull", False)))
+    if name == "li_self_repair":
+        from llmintent.agents import agent_self_repair
+
+        return agent_self_repair()
+    if name == "li_prompt_circuits":
+        from llmintent.agents import agent_prompt_circuits
+
+        return agent_prompt_circuits()
+    if name == "li_modeldiff":
+        from llmintent.agents import agent_modeldiff
+
+        return agent_modeldiff()
+    if name == "li_steering":
+        from llmintent.agents import agent_steering
+
+        return agent_steering()
+    if name == "li_monitors":
+        from llmintent.agents import agent_monitors
+
+        return agent_monitors()
+    if name == "li_cot":
+        from llmintent.agents import agent_cot
+
+        return agent_cot()
+    if name == "li_multimodal":
+        from llmintent.agents import agent_multimodal
+
+        return agent_multimodal()
+    if name == "li_scope":
+        from llmintent.scope import run_scope_suite
+
+        return run_scope_suite()
+    if name == "li_agents":
+        from llmintent.agents import list_agents, run_agent, run_all_agents
+
+        agent_name = args.get("name")
+        if agent_name:
+            return run_agent(str(agent_name), pull=bool(args.get("pull", False)))
+        if args.get("run_all"):
+            return run_all_agents(pull=bool(args.get("pull", False)))
+        return {"agents": list_agents()}
+    if name == "li_open_problems":
+        from llmintent.agents import agent_open_problems
+
+        return agent_open_problems()
     if name == "li_tripartite_intent":
         from llmintent.user_model import decompose_tripartite_intent
 

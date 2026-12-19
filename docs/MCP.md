@@ -31,6 +31,23 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_trajectory` | Anatomy trajectory (all layers × all intents + MisAlign Flag). `isolates=true` for the motif path |
 | `li_iv` | Indication vs IV (mock by default) |
 | `li_latent` | ThoughtReport; default `backend=rule` |
+| `li_hardware` | GPU/CPU feasibility plan |
+| `li_iterate` | Hardware-aware iterative loop |
+| `li_faithful` | CLT checks, CoAx backups, context restoration |
+| `li_groundtruth` | Toy + Sparse Transformer + InterpBench recovery |
+| `li_dictionaries` | Public/local dictionaries and dominance-aware eval |
+| `li_localize` | DAS and PLOT localization |
+| `li_scientist` | Experiment-running hypothesis loop |
+| `li_self_repair` | CoAx and WISE set effects |
+| `li_prompt_circuits` | Prompt-specific circuit families |
+| `li_modeldiff` | Exclusive/shared crosscoder diffs |
+| `li_steering` | Sparse mediation and GCM heads |
+| `li_monitors` | Obfuscation, restoration, tax |
+| `li_cot` | Sequential CoT patching |
+| `li_multimodal` | VLM tracing and KV reuse |
+| `li_scope` | High/medium gap suite |
+| `li_agents` | List or run dedicated agents |
+| `li_open_problems` | Open science register |
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 

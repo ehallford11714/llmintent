@@ -51,6 +51,7 @@ Python library derived from the **SemanticExtractionLLms** research notebook. LL
 - [Fly-connectome anatomy](#fly-connectome-anatomy-150)
 - [Latent intent through layers](#latent-intent-through-layers-170)
 - [Research pillars 1.10](#research-pillars-110)
+- [Research build 1.11](#research-build-111)
   - [What was taken from the fly](#what-was-taken-from-the-fly)
   - [The eleven regions](#the-eleven-regions)
   - [Connectome wiring (IV prior)](#connectome-wiring-iv-prior)
@@ -457,6 +458,10 @@ python -m llmintent models list
 ```
 
 Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714/intent-isolates), LatentIntentInspect) may still be installed separately; the suite re-exports them when present.
+
+## Changelog (1.11.0)
+
+**Full gap build, dedicated agents, hardware-aware loop, and MCP tools.** Adds CLT faithfulness checks, CoAx backup recovery, context-restoration eval, Sparse Transformer and InterpBench-style ground truth, public SAE loading with dominance-aware evaluation, DAS/PLOT localization, WISE interactions, prompt-circuit families, exclusive/shared model diffs, sparse mediation steering, monitor-evasion checks, sequential CoT patching, and multimodal/KV inspection. Each gap has a dedicated agent and MCP tool. The iterative loop probes the machine and, on a high-VRAM GPU such as an RTX 5090, may pull a public dictionary when asked. Open literature problems stay labeled open. Tutorial: [`docs/TUTORIAL_111.md`](docs/TUTORIAL_111.md). Scope: [`docs/SCOPE.md`](docs/SCOPE.md).
 
 ## Changelog (1.10.0)
 
@@ -1316,6 +1321,17 @@ pipe.unload()
 Requires `pip install -e ".[live]"` (includes matplotlib/seaborn for viz).
 
 ---
+
+## Research build 1.11
+
+```powershell
+llmintent hardware
+llmintent iterate
+llmintent agents --all
+llmintent mcp
+```
+
+See [`docs/TUTORIAL_111.md`](docs/TUTORIAL_111.md) and [`docs/SCOPE.md`](docs/SCOPE.md).
 
 ## Research pillars 1.10
 

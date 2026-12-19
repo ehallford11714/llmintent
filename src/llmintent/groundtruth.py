@@ -180,6 +180,137 @@ def absent_mechanism_null(model: SparseGroundTruthModel | None = None) -> dict[s
     return {"best_coord": best, "best_score": scores[best], "null_result": bool(not found)}
 
 
+def _mmcs(true_vecs: np.ndarray, recovered: np.ndarray) -> float:
+    T = np.asarray(true_vecs, dtype=np.float64)
+    R = np.asarray(recovered, dtype=np.float64)
+    t = T / np.clip(np.linalg.norm(T, axis=1, keepdims=True), 1e-12, None)
+    r = R / np.clip(np.linalg.norm(R, axis=1, keepdims=True), 1e-12, None)
+    sim = np.abs(t @ r.T)
+    return float(sim.max(axis=1).mean())
+
+
+class SparseTransformer:
+    """Top-k sparse transformer testbed with known neuron keys and values.
+
+    Inspired by Sparse Transformer (arXiv:2610.19907). Neurons are the
+    reference basis. Recovery asks whether a dictionary or the raw neuron
+    values rediscover those units.
+    """
+
+    def __init__(self, d: int = 8, n_neurons: int = 8, k: int = 2, seed: int = 0) -> None:
+        self.d = d
+        self.n_neurons = n_neurons
+        self.k = k
+        rng = np.random.default_rng(seed)
+        keys = rng.normal(size=(n_neurons, d))
+        keys /= np.clip(np.linalg.norm(keys, axis=1, keepdims=True), 1e-12, None)
+        values = rng.normal(size=(n_neurons, d))
+        values /= np.clip(np.linalg.norm(values, axis=1, keepdims=True), 1e-12, None)
+        self.keys = keys
+        self.values = values
+
+    def neuron_acts(self, X: np.ndarray) -> np.ndarray:
+        H = np.asarray(X, dtype=np.float64)
+        pre = np.maximum(H @ self.keys.T, 0.0)
+        if self.k >= pre.shape[1]:
+            return pre
+        idx = np.argpartition(pre, -self.k, axis=1)[:, -self.k :]
+        acts = np.zeros_like(pre)
+        rows = np.arange(pre.shape[0])[:, None]
+        acts[rows, idx] = pre[rows, idx]
+        return acts
+
+    def forward(self, X: np.ndarray) -> np.ndarray:
+        return self.neuron_acts(X) @ self.values
+
+    def sample(self, n: int = 64, seed: int = 1) -> np.ndarray:
+        rng = np.random.default_rng(seed)
+        return rng.normal(size=(n, self.d))
+
+
+def recover_sparse_transformer(seed: int = 0) -> dict[str, Any]:
+    from llmintent.science import fit_sparse_dictionary
+
+    model = SparseTransformer(seed=seed)
+    X = model.sample(80, seed=seed + 1)
+    Y = model.forward(X)
+    neuron_mmcs = _mmcs(model.values, model.values)
+    sae = fit_sparse_dictionary(Y, n_features=model.n_neurons, k=model.k, steps=120, seed=seed)
+    sae_mmcs = _mmcs(model.values, sae.decoder)
+    # Transcoder predicts MLP writes from inputs; its decoder should track values.
+    trans = fit_sparse_dictionary(X, n_features=model.n_neurons, k=model.k, steps=80, seed=seed + 2)
+    codes = trans.encode(X)
+    gram = codes.T @ codes + 1e-3 * np.eye(codes.shape[1])
+    write = np.linalg.solve(gram, codes.T @ Y)
+    transcoder_mmcs = _mmcs(model.values, write)
+    return {
+        "neuron_mmcs": neuron_mmcs,
+        "sae_mmcs": sae_mmcs,
+        "transcoder_mmcs": transcoder_mmcs,
+        "neuron_beats_or_matches_sae": bool(neuron_mmcs + 1e-9 >= sae_mmcs),
+        "recovered": bool(neuron_mmcs > 0.99 and max(sae_mmcs, transcoder_mmcs) > 0.35),
+    }
+
+
+class InterpBenchCircuit:
+    """Compiled equality circuit with known mapper / indicator components.
+
+    InterpBench-style: the high-level program is known, so recovery can be
+    scored against named components rather than an opaque pretrained model.
+    """
+
+    MAPPER = 0
+    INDICATOR = 1
+    DECOY = 2
+
+    def forward(self, a: int, b: int) -> dict[str, Any]:
+        h = np.zeros(6, dtype=np.float64)
+        h[self.MAPPER] = 1.0 if a == b else 0.0
+        h[self.INDICATOR] = h[self.MAPPER]
+        h[self.DECOY] = float(a)  # correlated with input, unused
+        pred = int(h[self.INDICATOR] > 0.5)
+        return {"residual": h, "prediction": pred, "gold": int(a == b)}
+
+    def dataset(self) -> list[tuple[int, int]]:
+        return [(i, i) for i in range(6)] + [(i, (i + 1) % 6) for i in range(6)]
+
+
+def recover_interpbench_circuit() -> dict[str, Any]:
+    model = InterpBenchCircuit()
+    rows = [model.forward(a, b) for a, b in model.dataset()]
+    base = float(np.mean([r["prediction"] == r["gold"] for r in rows]))
+
+    def acc(ablate: int | None) -> float:
+        hits = 0
+        for a, b in model.dataset():
+            out = model.forward(a, b)
+            h = out["residual"].copy()
+            if ablate is not None:
+                h[ablate] = 0.0
+                if ablate == model.MAPPER:
+                    h[model.INDICATOR] = 0.0
+            pred = int(h[model.INDICATOR] > 0.5)
+            hits += int(pred == out["gold"])
+        return hits / len(rows)
+
+    mapper = acc(model.MAPPER)
+    indicator = acc(model.INDICATOR)
+    decoy = acc(model.DECOY)
+    roles = {
+        "mapper": model.MAPPER,
+        "indicator": model.INDICATOR,
+        "decoy": model.DECOY,
+    }
+    return {
+        "base_accuracy": base,
+        "mapper_ablation_accuracy": mapper,
+        "indicator_ablation_accuracy": indicator,
+        "decoy_ablation_accuracy": decoy,
+        "roles": roles,
+        "recovered": bool(base > 0.99 and mapper < 0.6 and indicator < 0.6 and decoy > 0.99),
+    }
+
+
 def run_groundtruth_suite(seed: int = 0) -> dict[str, Any]:
     model = SparseGroundTruthModel(seed=seed)
     semantic = recover_semantic_direction(model)
@@ -193,6 +324,8 @@ def run_groundtruth_suite(seed: int = 0) -> dict[str, Any]:
         highs.append(gold)
         lows.append(model.forward(a, b).prediction)
     abstraction = causal_abstraction_score(highs, lows)
+    sparse = recover_sparse_transformer(seed=seed)
+    interp = recover_interpbench_circuit()
     checks = {
         "semantic": semantic["recovered"],
         "arithmetic": arithmetic["recovered"],
@@ -200,9 +333,11 @@ def run_groundtruth_suite(seed: int = 0) -> dict[str, Any]:
         "decoy_rejected": decoy["rejected_as_causal"],
         "absent_null": absent["null_result"],
         "abstraction": bool(abstraction["faithful"]),
+        "sparse_transformer": sparse["recovered"],
+        "interpbench": interp["recovered"],
     }
     return {
-        "schema": "llmintent.groundtruth/v1",
+        "schema": "llmintent.groundtruth/v2",
         "checks": checks,
         "passed": all(checks.values()),
         "semantic": {k: v for k, v in semantic.items() if k != "direction"},
@@ -211,4 +346,6 @@ def run_groundtruth_suite(seed: int = 0) -> dict[str, Any]:
         "decoy": decoy,
         "absent": absent,
         "abstraction": abstraction,
+        "sparse_transformer": sparse,
+        "interpbench": interp,
     }

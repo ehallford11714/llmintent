@@ -1,4 +1,4 @@
-# LLMIntent 1.10 research pillars
+# LLMIntent 1.11 research pillars
 
 Release 1.10 organizes the suite around ten pillars and adds ground-truth recovery so claims can be checked against known mechanisms.
 
@@ -34,3 +34,7 @@ llmintent scientist
 ```
 
 Sparse codes, attribution edges, and dynamic anatomy scores are experimental measurements. Causal claims require the ablation / interchange checks.
+
+## 1.11 additions
+
+See [`SCOPE.md`](SCOPE.md) and [`TUTORIAL_111.md`](TUTORIAL_111.md). The 1.11 loop adds faithful circuit checks, Sparse Transformer / InterpBench recovery, public dictionary loading, DAS/PLOT localization, dedicated agents, and MCP tools for every gap.

@@ -211,7 +211,15 @@ def main(argv: list[str] | None = None) -> int:
 
     pillars = sub.add_parser("pillars", help="List the ten 1.10 research pillars")
     groundtruth = sub.add_parser("groundtruth", help="Run the sparse ground-truth recovery suite")
-    scientist = sub.add_parser("scientist", help="Validate mechanistic hypotheses from ground-truth observations")
+    scientist = sub.add_parser("scientist", help="Run experiments and validate mechanistic hypotheses")
+    hardware = sub.add_parser("hardware", help="Probe GPU/CPU feasibility for the iterative loop")
+    iterate = sub.add_parser("iterate", help="Hardware-aware iterative interpretability loop")
+    iterate.add_argument("--pull", action="store_true", help="Allow public SAE/CLT pulls when hardware permits")
+    iterate.add_argument("--max-iters", type=int, default=2)
+    agents = sub.add_parser("agents", help="List or run dedicated research agents")
+    agents.add_argument("--name", default=None, help="Agent name; omit to list")
+    agents.add_argument("--all", action="store_true", help="Run every dedicated agent")
+    agents.add_argument("--pull", action="store_true")
 
     run_cmd = sub.add_parser("run", help="Quick text generation with a suite model")
     _add_model_args(run_cmd)
@@ -238,18 +246,29 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(run_groundtruth_suite(), indent=2))
         return 0
     if args.command == "scientist":
-        from llmintent.groundtruth import run_groundtruth_suite
         from llmintent.scientist import run_scientist
 
-        gt = run_groundtruth_suite()
-        observations = {
-            "semantic_cosine": gt["semantic"]["cosine"],
-            "circuit_drop": gt["arithmetic"]["base_accuracy"] - gt["arithmetic"]["circuit_ablation_accuracy"],
-            "decoy_drop": gt["decoy"]["mean_output_change"],
-            "workspace_transfer": gt["workspace"]["recovered"],
-            "absent_search": not gt["absent"]["null_result"],
-        }
-        print(json.dumps(run_scientist(observations).to_dict(), indent=2))
+        print(json.dumps(run_scientist(run_experiments=True).to_dict(), indent=2))
+        return 0
+    if args.command == "hardware":
+        from llmintent.agents import agent_hardware
+
+        print(json.dumps(agent_hardware(), indent=2))
+        return 0
+    if args.command == "iterate":
+        from llmintent.iterate import run_iterative_build
+
+        print(json.dumps(run_iterative_build(pull=bool(args.pull), max_iters=int(args.max_iters)), indent=2))
+        return 0
+    if args.command == "agents":
+        from llmintent.agents import list_agents, run_agent, run_all_agents
+
+        if args.all:
+            print(json.dumps(run_all_agents(pull=bool(args.pull)), indent=2))
+        elif args.name:
+            print(json.dumps(run_agent(args.name, pull=bool(args.pull)), indent=2))
+        else:
+            print(json.dumps({"agents": list_agents()}, indent=2))
         return 0
 
     if args.command == "models":

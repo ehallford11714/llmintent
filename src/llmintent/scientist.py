@@ -1,7 +1,8 @@
 """Automated mechanistic hypothesis generation and causal validation.
 
-Every retained conclusion is tied to an experimental check. Unsupported
-hypotheses are rejected rather than rewritten as explanations.
+The scientist loop now runs experiments: faithful circuit checks, Sparse
+Transformer / InterpBench recovery, DAS/PLOT localization, and dictionary
+evaluation. Canned observation scoring remains available for tests.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ class ScientistReport:
     retained: list[str]
     rejected: list[str]
     notes: list[str] = field(default_factory=list)
+    experiments: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -41,49 +43,37 @@ class ScientistReport:
             "retained": list(self.retained),
             "rejected": list(self.rejected),
             "notes": list(self.notes),
+            "experiments": self.experiments,
         }
 
 
 def generate_hypotheses(observations: dict[str, Any]) -> list[Hypothesis]:
     """Turn probe / ablation observations into competing mechanistic claims."""
     hyps: list[Hypothesis] = []
-    if observations.get("semantic_cosine") is not None:
-        hyps.append(
-            Hypothesis(
-                name="planted_semantic",
-                claim="A semantic direction is present in the residual.",
-                experiment="cosine_to_planted_direction",
-            )
-        )
-    if observations.get("circuit_drop") is not None:
-        hyps.append(
-            Hypothesis(
-                name="causal_circuit",
-                claim="The candidate units are necessary for the behavior.",
-                experiment="coordinate_ablation",
-            )
-        )
+    mapping = [
+        ("semantic_cosine", "planted_semantic", "A semantic direction is present in the residual.", "cosine_to_planted_direction"),
+        ("circuit_drop", "causal_circuit", "The candidate units are necessary for the behavior.", "coordinate_ablation"),
+        ("decoy_drop", "decoy_correlation", "A correlated decoy is the true cause.", "decoy_ablation"),
+        ("workspace_transfer", "workspace_rw", "A workspace coordinate carries interchangeable state.", "interchange_intervention"),
+        ("absent_search", "absent_mechanism", "A searched mechanism is present.", "null_search"),
+        ("clt_faithful", "clt_faithfulness", "The replacement circuit tracks the model under hop ablation.", "clt_faithfulness_check"),
+        ("backup_recovered", "backup_heads", "A dormant backup becomes causal after primary ablation.", "conditional_coablation"),
+        ("context_repaired", "context_restoration", "Restoring intact signals repairs faithfulness misranking.", "context_restoration_eval"),
+        ("sparse_recovered", "sparse_transformer", "Sparse Transformer neurons are recoverable.", "sparse_transformer_recovery"),
+        ("interpbench_recovered", "interpbench", "Compiled InterpBench roles are recoverable.", "interpbench_recovery"),
+        ("das_localized", "das_subspace", "DAS localizes the causal subspace.", "fit_das"),
+        ("plot_localized", "plot_transport", "PLOT matches abstract and neural interventions.", "plot_localize"),
+        ("dictionary_ok", "dominance_eval", "Dominant dictionary features remain evaluable.", "dominance_aware_eval"),
+    ]
+    for key, name, claim, experiment in mapping:
+        if observations.get(key) is not None:
+            hyps.append(Hypothesis(name=name, claim=claim, experiment=experiment))
+    if observations.get("circuit_drop") is not None and observations.get("decoy_drop") is None:
         hyps.append(
             Hypothesis(
                 name="decoy_correlation",
                 claim="A correlated decoy is the true cause.",
                 experiment="decoy_ablation",
-            )
-        )
-    if observations.get("workspace_transfer") is not None:
-        hyps.append(
-            Hypothesis(
-                name="workspace_rw",
-                claim="A workspace coordinate carries interchangeable state.",
-                experiment="interchange_intervention",
-            )
-        )
-    if observations.get("absent_search") is not None:
-        hyps.append(
-            Hypothesis(
-                name="absent_mechanism",
-                claim="A searched mechanism is present.",
-                experiment="null_search",
             )
         )
     if not hyps:
@@ -107,6 +97,17 @@ def validate_hypotheses(
     retained: list[str] = []
     rejected: list[str] = []
     out: list[Hypothesis] = []
+    bool_keys = {
+        "workspace_rw": "workspace_transfer",
+        "clt_faithfulness": "clt_faithful",
+        "backup_heads": "backup_recovered",
+        "context_restoration": "context_repaired",
+        "sparse_transformer": "sparse_recovered",
+        "interpbench": "interpbench_recovered",
+        "das_subspace": "das_localized",
+        "plot_transport": "plot_localized",
+        "dominance_eval": "dictionary_ok",
+    }
     for hyp in hypotheses:
         h = Hypothesis(**{**hyp.to_dict(), "evidence": dict(hyp.evidence)})
         if h.name == "planted_semantic":
@@ -120,16 +121,15 @@ def validate_hypotheses(
         elif h.name == "decoy_correlation":
             drop = float(observations.get("decoy_drop", 0.0))
             h.evidence = {"drop": drop}
-            # Decoy claim is supported only if decoy ablation hurts; otherwise reject.
             h.status = "supported" if drop >= drop_threshold else "rejected"
-        elif h.name == "workspace_rw":
-            ok = bool(observations.get("workspace_transfer", False))
-            h.evidence = {"transfer": ok}
-            h.status = "supported" if ok else "rejected"
         elif h.name == "absent_mechanism":
             found = bool(observations.get("absent_search", False))
             h.evidence = {"found": found}
             h.status = "supported" if found else "rejected"
+        elif h.name in bool_keys:
+            ok = bool(observations.get(bool_keys[h.name], False))
+            h.evidence = {"ok": ok}
+            h.status = "supported" if ok else "rejected"
         else:
             h.status = "inconclusive"
         if h.status == "supported":
@@ -148,13 +148,64 @@ def validate_hypotheses(
     )
 
 
+def observations_from_experiments(bundle: dict[str, Any]) -> dict[str, Any]:
+    gt = bundle.get("groundtruth") or {}
+    faithful = bundle.get("faithful") or {}
+    local = bundle.get("localize") or {}
+    dictionaries = bundle.get("dictionaries") or {}
+    return {
+        "semantic_cosine": (gt.get("semantic") or {}).get("cosine"),
+        "circuit_drop": (gt.get("arithmetic") or {}).get("base_accuracy", 0)
+        - (gt.get("arithmetic") or {}).get("circuit_ablation_accuracy", 0)
+        if gt
+        else None,
+        "decoy_drop": (gt.get("decoy") or {}).get("mean_output_change"),
+        "workspace_transfer": (gt.get("workspace") or {}).get("recovered"),
+        "absent_search": (not (gt.get("absent") or {}).get("null_result", True)) if gt else None,
+        "clt_faithful": (faithful.get("checks") or {}).get("clt_faithfulness"),
+        "backup_recovered": (faithful.get("checks") or {}).get("backup_heads"),
+        "context_repaired": (faithful.get("checks") or {}).get("context_restoration"),
+        "sparse_recovered": (gt.get("checks") or {}).get("sparse_transformer"),
+        "interpbench_recovered": (gt.get("checks") or {}).get("interpbench"),
+        "das_localized": (local.get("checks") or {}).get("das"),
+        "plot_localized": (local.get("checks") or {}).get("plot"),
+        "dictionary_ok": dictionaries.get("passed"),
+    }
+
+
 def run_scientist(
-    observations: dict[str, Any],
+    observations: dict[str, Any] | None = None,
     *,
     extra_check: Callable[[Hypothesis], dict[str, Any]] | None = None,
+    run_experiments: bool = False,
+    pull: bool = False,
+    seed: int = 0,
 ) -> ScientistReport:
-    hyps = generate_hypotheses(observations)
+    experiments: dict[str, Any] = {}
+    if run_experiments or observations is None:
+        from llmintent.dictionaries import run_dictionary_suite
+        from llmintent.faithful import run_faithful_circuit_suite
+        from llmintent.groundtruth import run_groundtruth_suite
+        from llmintent.hardware import feasibility_plan, probe_hardware
+        from llmintent.localize import run_localization_suite
+
+        hw = probe_hardware()
+        plan = feasibility_plan(hw, pull=pull)
+        experiments = {
+            "hardware": hw.to_dict(),
+            "plan": plan.to_dict(),
+            "faithful": run_faithful_circuit_suite(),
+            "groundtruth": run_groundtruth_suite(seed=seed),
+            "localize": run_localization_suite(seed=seed),
+            "dictionaries": run_dictionary_suite(pull=pull, plan=plan),
+        }
+        observations = observations_from_experiments(experiments)
+    hyps = generate_hypotheses(observations or {})
     if extra_check is not None:
         for hyp in hyps:
             hyp.evidence.update(extra_check(hyp))
-    return validate_hypotheses(hyps, observations)
+    report = validate_hypotheses(hyps, observations or {})
+    report.experiments = experiments
+    if experiments:
+        report.notes.append("Hypotheses were scored from experiments run in this loop.")
+    return report
