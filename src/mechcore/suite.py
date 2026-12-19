@@ -8,6 +8,7 @@ import numpy as np
 
 from mechcore.audit import audit_duplication
 from mechcore.backends.base import backend_status
+from mechcore.benchmarks import run_core_benchmarks
 from mechcore.circuits.faithfulness import circuit_faithfulness
 from mechcore.core.graph import transformer_graph
 from mechcore.core.node import NodeRef
@@ -61,9 +62,12 @@ def run_mechcore_suite(seed: int = 0) -> dict[str, Any]:
         "graph_has_skip_edges": any(edge.kind == "skip" for edge in graph.edges),
         "cache_reuses_clean_trace": model.trace(clean_prompt) is clean,
     }
+    core = run_core_benchmarks(seed=seed)
+    checks.update({f"core_{k}": v for k, v in core["checks"].items()})
     return {
-        "schema": "mechcore.suite/v1",
+        "schema": "mechcore.suite/v2",
         "passed": all(checks.values()),
+        "core": core,
         "checks": checks,
         "graph": {"n_nodes": len(graph.nodes), "n_edges": len(graph.edges), "architecture": graph.architecture},
         "clean": clean.to_dict(),

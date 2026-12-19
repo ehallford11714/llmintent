@@ -463,6 +463,10 @@ Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714
 
 `llmintent autopsy` surgically prunes weights, then studies the kept circuit and the excised tissue in isolation. Sufficiency, necessity, and a random-mask control are required. See [`docs/AUTOPSY.md`](docs/AUTOPSY.md).
 
+## Changelog (1.16.0)
+
+**MechanisticCore expansion.** Adds multiscale graph extraction, architecture templates, compressed/disk cache, numerical parity, matrix-free differentiation, feature spaces, circuit discovery, structural causal models, mediation, interactions, dose-response, programmable hypotheses, and the interpretability algebra. Write-up: [`docs/MECHCORE.md`](docs/MECHCORE.md).
+
 ## Changelog (1.15.0)
 
 **MechanisticCore.** Adds a reusable computational-graph layer for addressing, traces, interventions, and experiments. LLMIntent surgery, interchange patching, and residual steering now call that engine. Write-up: [`docs/MECHCORE.md`](docs/MECHCORE.md). CLI: `llmintent mechcore`. MCP: `li_mechcore`.

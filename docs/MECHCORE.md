@@ -102,6 +102,23 @@ LLMIntent
     └── experiments with controls and provenance
 ```
 
+## 1.16 expansion
+
+The 1.16 engine adds the next instrumentation and causal layers on the same graph:
+
+- Multiscale extraction at model, layer, block, head, feature, and operation resolution
+- Architecture templates for transformer, MoE, SSM, RNN, ViT, multimodal, diffusion, and custom nodes
+- Selective, compressed, lazy, and disk-backed activation cache
+- Native numerical parity and unmodified-execution checks
+- Matrix-free JVP, VJP, Jacobian, and Hessian-vector products
+- `FeatureSpace` for PCA, SVD, ICA, SAE, dictionary, concept, DAS, transcoder, and custom bases
+- Circuit discovery by ablation, ACDC-style pruning, and EAP-style edge scores, then faithfulness/completeness/sparsity validation
+- Structural causal models, mediation `TE = DE + IE`, factorial interactions, and dose-response curves
+- Programmable `CausalHypothesis` tests with negative controls, bootstrap intervals, and held-out reporting
+- Algebra operators Observe, Decompose, Differentiate, Intervene, Trace, Attribute, Compare, Validate
+
+These are runnable acceptance checks on planted mechanisms and the offline residual stack. They are not a claim of full TransformerLens coverage, distributed/remote execution, or independent external verification.
+
 ## CLI and MCP
 
 ```powershell
@@ -116,3 +133,6 @@ MCP tool: `li_mechcore`. Dedicated agent: `mechcore`.
 - TransformerLens, NNsight, and JAX adapters report unavailable unless those packages are installed.
 - A moved logit is an intervention effect, not a finished mechanism claim.
 - Live Qwen and Glimmer forwards stay on the existing LLMIntent loaders until those paths are fully refactored onto this graph.
+- Architecture templates are addressable graphs. They are not yet full live backends for every family.
+- Circuit scores are hypotheses until intervention validation beats controls.
+- Dose-response nonlinearity does not establish a saturation theory.

@@ -19,7 +19,8 @@ from mechcore.suite import run_mechcore_suite
 def test_mechcore_suite_passes():
     report = run_mechcore_suite()
     assert report["passed"]
-    assert report["schema"] == "mechcore.suite/v1"
+    assert report["schema"] == "mechcore.suite/v2"
+    assert report["core"]["passed"]
     assert report["audit"]["n_sites"] >= 10
 
 

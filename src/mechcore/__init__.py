@@ -10,7 +10,7 @@ from mechcore.experiments.experiment import Experiment, ExperimentResult
 from mechcore.interventions.ops import Ablate, EdgePatch, Patch, Project, Resample, Steer
 from mechcore.model import ArrayModel, Model
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Ablate",

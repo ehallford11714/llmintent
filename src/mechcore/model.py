@@ -115,6 +115,68 @@ class ArrayModel:
             interventions=[item.to_dict() for item in interventions],
         )
 
+    def extract_graph(self, **kwargs: Any) -> ComputationalGraph:
+        from mechcore.graph.extract import extract_graph
+
+        return extract_graph(self, **kwargs)
+
+    def replay_from(self, source: str, value: np.ndarray, *, prompt: str, target: str) -> np.ndarray:
+        """Replay the residual stack after writing ``value`` into ``source``."""
+        h = np.asarray(value, dtype=np.float64).reshape(-1)
+        start = 0
+        if "/residual/" in source or source.startswith("L"):
+            try:
+                start = int(source.split("/")[0][1:]) + 1
+            except ValueError:
+                start = 0
+        else:
+            h = _prompt_vector(prompt, self.width)
+        for layer, W in enumerate(self.weights):
+            if layer < start:
+                continue
+            attn = np.tanh(h @ W)
+            mlp = np.maximum(attn @ W.T, 0.0)
+            h = h + 0.5 * attn + 0.5 * mlp
+            key = NodeRef(layer=layer, component="residual", tensor="post").key()
+            if key == target:
+                return h
+        return h @ self.readout
+
+    def differentiate(self, source: str, target: str, *, prompt: str = "probe", method: str = "jacobian") -> dict[str, Any]:
+        from mechcore.differential.engine import differentiate
+
+        return differentiate(self, source=source, target=target, prompt=prompt, method=method)
+
+    def register_feature_space(self, node: str, space: Any) -> None:
+        if not hasattr(self, "feature_spaces"):
+            self.feature_spaces = {}
+        self.feature_spaces[node] = space
+
+    def discover_circuit(self, prompt: str, *, method: str = "activation_patching", keep: int = 1) -> Any:
+        from mechcore.circuits.discovery import discover_circuit
+
+        return discover_circuit(self, prompt, method=method, keep=keep)
+
+    def to_causal_graph(self) -> Any:
+        from mechcore.causal.scm import scm_from_graph
+
+        return scm_from_graph(self.graph)
+
+    def causal_interactions(self, nodes: list[str], *, order: int = 2) -> dict[str, Any]:
+        from mechcore.causal.interactions import causal_interactions
+        from mechcore.interventions.ops import Ablate
+
+        clean = float(np.max(self.trace("interaction probe").logits))
+
+        def effect(combo: tuple[str, ...]) -> float:
+            ops = []
+            for key in combo:
+                ops.append(Ablate(target=NodeRef.parse(key), mode="zero"))
+            dirty = float(np.max(self.intervene("interaction probe", ops).logits))
+            return clean - dirty
+
+        return causal_interactions(nodes, effect, order=order)
+
 
 class Model:
     """Public constructor. `from_pretrained` stays local unless a backend is supplied."""
