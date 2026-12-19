@@ -33,7 +33,13 @@ def resolve_model_spec(
     raw Hugging Face id rather than a suite entry.
     """
     if model:
-        if ":" in model and not model.startswith(("http://", "https://", "/")):
+        # Windows drive paths contain ":" (C:\...) and are raw local ids.
+        windows_drive = len(model) >= 2 and model[1] == ":" and model[0].isalpha()
+        if (
+            ":" in model
+            and not windows_drive
+            and not model.startswith(("http://", "https://", "/"))
+        ):
             fam, _, sz = model.partition(":")
             if fam and sz and "/" not in fam:
                 return get_model_spec(fam, sz)

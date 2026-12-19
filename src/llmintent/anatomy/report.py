@@ -261,16 +261,29 @@ def map_anatomy(
 
     if bundle is not None:
         model_name = getattr(bundle, "name", None)
-        svd = map_activations(bundle, text)
-        for rid, val in svd.occupancy.items():
-            occupancy[rid] = max(occupancy.get(rid, 0.0), val)
-        plan, iv = iv_from_text(text, occupancy=occupancy, mock_iv=mock_iv, seed=seed)
-        if include_weights:
-            wmap = map_weights(bundle)
-            notes.extend(wmap.notes)
-        if ablate:
-            ablation = ablate_model(bundle, text, svd, region_a, region_b)
-        notes.extend(svd.notes)
+        weights_only = bool(getattr(bundle, "weights_only", False))
+        if weights_only:
+            notes.append(
+                "Weights-only bundle (GGUF): skipped activation SVD and residual ablation."
+            )
+            if include_weights:
+                wmap = map_weights(bundle)
+                svd = wmap
+                notes.extend(wmap.notes)
+                for rid, val in wmap.occupancy.items():
+                    occupancy[rid] = max(occupancy.get(rid, 0.0), val)
+                plan, iv = iv_from_text(text, occupancy=occupancy, mock_iv=mock_iv, seed=seed)
+        else:
+            svd = map_activations(bundle, text)
+            for rid, val in svd.occupancy.items():
+                occupancy[rid] = max(occupancy.get(rid, 0.0), val)
+            plan, iv = iv_from_text(text, occupancy=occupancy, mock_iv=mock_iv, seed=seed)
+            if include_weights:
+                wmap = map_weights(bundle)
+                notes.extend(wmap.notes)
+            if ablate:
+                ablation = ablate_model(bundle, text, svd, region_a, region_b)
+            notes.extend(svd.notes)
     elif ablate:
         ablation, _axes = plant_and_ablate(region_a, region_b, seed=seed)
         notes.append("Offline ablation uses planted orthogonal axes and a linear readout.")

@@ -150,6 +150,16 @@ MCP_TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "li_groundtruth",
+        "description": "Run the sparse ground-truth recovery suite (offline).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_pillars",
+        "description": "List the ten LLMIntent research pillars.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "li_tripartite_intent",
         "description": (
             "Decompose a turn into Request Intent, Inferred User Intent (BSD), "
@@ -275,6 +285,14 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
             require_hf=backend == "hf",
         )
         return report.to_dict() if hasattr(report, "to_dict") else report
+    if name == "li_groundtruth":
+        from llmintent.groundtruth import run_groundtruth_suite
+
+        return run_groundtruth_suite()
+    if name == "li_pillars":
+        from llmintent.pillars import list_pillars
+
+        return list_pillars()
     if name == "li_tripartite_intent":
         from llmintent.user_model import decompose_tripartite_intent
 

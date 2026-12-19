@@ -18,13 +18,13 @@ def _add_model_args(p: argparse.ArgumentParser, *, model_required: bool = False)
     p.add_argument(
         "--family",
         default=None,
-        choices=["qwen", "mistral", "minimax", "glm", "legacy"],
+        choices=["qwen", "mistral", "minimax", "glm", "glimmer", "legacy"],
         help="Model suite family (see: llmintent models list)",
     )
     p.add_argument(
         "--size",
         default=None,
-        choices=["tiny", "small", "medium", "large", "xl"],
+        choices=["tiny", "small", "medium", "large", "xl", "27b", "1.5", "30b"],
         help="Suite size tier (default: medium when --family is set)",
     )
     p.add_argument("--device", default=None, help="Torch device (or LLMINTENT_DEVICE)")
@@ -200,12 +200,16 @@ def main(argv: list[str] | None = None) -> int:
     models_cmd = sub.add_parser("models", help="List / inspect curated model suite")
     models_sub = models_cmd.add_subparsers(dest="models_cmd", required=True)
     models_list = models_sub.add_parser("list", help="List suite models")
-    models_list.add_argument("--family", default=None, choices=["qwen", "mistral", "minimax", "glm", "legacy"])
+    models_list.add_argument("--family", default=None, choices=["qwen", "mistral", "minimax", "glm", "glimmer", "legacy"])
     models_list.add_argument("--no-legacy", action="store_true")
     models_info = models_sub.add_parser("info", help="Show one suite entry")
-    models_info.add_argument("family", choices=["qwen", "mistral", "minimax", "glm", "legacy"])
-    models_info.add_argument("size", nargs="?", default="medium", choices=["tiny", "small", "medium", "large", "xl"])
+    models_info.add_argument("family", choices=["qwen", "mistral", "minimax", "glm", "glimmer", "legacy"])
+    models_info.add_argument("size", nargs="?", default="medium", choices=["tiny", "small", "medium", "large", "xl", "27b", "1.5", "30b"])
     models_env = models_sub.add_parser("env", help="Show LLMINTENT_* env resolution")
+
+    pillars = sub.add_parser("pillars", help="List the ten 1.10 research pillars")
+    groundtruth = sub.add_parser("groundtruth", help="Run the sparse ground-truth recovery suite")
+    scientist = sub.add_parser("scientist", help="Validate mechanistic hypotheses from ground-truth observations")
 
     run_cmd = sub.add_parser("run", help="Quick text generation with a suite model")
     _add_model_args(run_cmd)
@@ -217,6 +221,31 @@ def main(argv: list[str] | None = None) -> int:
     suite_rc = handle_suite_command(args)
     if suite_rc is not None:
         return suite_rc
+
+    if args.command == "pillars":
+        from llmintent.pillars import list_pillars
+
+        print(json.dumps(list_pillars(), indent=2))
+        return 0
+    if args.command == "groundtruth":
+        from llmintent.groundtruth import run_groundtruth_suite
+
+        print(json.dumps(run_groundtruth_suite(), indent=2))
+        return 0
+    if args.command == "scientist":
+        from llmintent.groundtruth import run_groundtruth_suite
+        from llmintent.scientist import run_scientist
+
+        gt = run_groundtruth_suite()
+        observations = {
+            "semantic_cosine": gt["semantic"]["cosine"],
+            "circuit_drop": gt["arithmetic"]["base_accuracy"] - gt["arithmetic"]["circuit_ablation_accuracy"],
+            "decoy_drop": gt["decoy"]["mean_output_change"],
+            "workspace_transfer": gt["workspace"]["recovered"],
+            "absent_search": not gt["absent"]["null_result"],
+        }
+        print(json.dumps(run_scientist(observations).to_dict(), indent=2))
+        return 0
 
     if args.command == "models":
         from llmintent.suite import get_model_spec, list_models, resolve_from_env

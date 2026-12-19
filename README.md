@@ -49,6 +49,7 @@ Python library derived from the **SemanticExtractionLLms** research notebook. LL
   - [14. Live suite — real-time app](#14-live-suite--real-time-app-live)
 - [Fly-connectome anatomy](#fly-connectome-anatomy-150)
 - [Latent intent through layers](#latent-intent-through-layers-170)
+- [Research pillars 1.10](#research-pillars-110)
   - [What was taken from the fly](#what-was-taken-from-the-fly)
   - [The eleven regions](#the-eleven-regions)
   - [Connectome wiring (IV prior)](#connectome-wiring-iv-prior)
@@ -350,7 +351,7 @@ track = track_prompt_compile("I hear a song because a dark shape is looming.")
 print(track.to_markdown())
 ```
 
-## Model suite (Qwen / Mistral / MiniMax / GLM)
+## Model suite (Qwen / Mistral / MiniMax / GLM / Glimmer)
 
 Beyond GPT-2 defaults, LLMIntent ships a curated **model suite** for larger instruct models. Full tables, VRAM guidance, and API fallbacks: [`docs/MODEL_SUITE.md`](docs/MODEL_SUITE.md).
 
@@ -360,6 +361,7 @@ Beyond GPT-2 defaults, LLMIntent ships a curated **model suite** for larger inst
 | **Mistral** | `mistralai/Ministral-3-3B-Instruct-2512`, `…-8B-…`, `…-14B-…` |
 | **MiniMax** | `MiniMaxAI/MiniMax-M2` (MoE; API preferred on small GPUs) |
 | **GLM** | `THUDM/chatglm3-6b`, `zai-org/GLM-4-9B-0414`, `zai-org/GLM-4.7-Flash` |
+| **Glimmer** | `glimmer:1.5` → local Muse Glimmer 1.5 GGUF (weights-only anatomy) |
 | **legacy** | `distilgpt2`, `gpt2` (offline CI) |
 
 ```python
@@ -384,7 +386,7 @@ Size tiers: `tiny` \| `small` \| `medium` \| `large` \| `xl`. Weights load lazil
 | Env var | Purpose |
 |---------|---------|
 | `LLMINTENT_MODEL` | HF id or suite key (`qwen:medium`) |
-| `LLMINTENT_FAMILY` | `qwen` \| `mistral` \| `minimax` \| `glm` \| `legacy` |
+| `LLMINTENT_FAMILY` | `qwen` \| `mistral` \| `minimax` \| `glm` \| `glimmer` \| `legacy` |
 | `LLMINTENT_SIZE` | `tiny` \| `small` \| `medium` \| `large` \| `xl` |
 | `LLMINTENT_DEVICE` | `cpu`, `cuda`, `cuda:0`, … |
 | `LLMINTENT_LOAD_TEST` | Set `1` to enable optional weight-download tests |
@@ -443,6 +445,14 @@ python -m llmintent models list
 ```
 
 Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714/intent-isolates), LatentIntentInspect) may still be installed separately; the suite re-exports them when present.
+
+## Changelog (1.10.0)
+
+**Ten research pillars, ground-truth recovery, and circuit tracing.** Adds sparse dictionaries and superposition metrics, cross-layer transcoders and feature attribution graphs, dynamic anatomy (`Function = f(layer, token, context, task)`), model/checkpoint differencing, attention-guided and nonlinear steering, foundational causal/info/dynamics methods, and an automated scientist that keeps only experimentally supported hypotheses. `llmintent groundtruth` recovers planted mechanisms on a hand-wired sparse model and returns a null result for a mechanism that was never planted. See [`docs/PILLARS.md`](docs/PILLARS.md).
+
+## Changelog (1.9.1)
+
+**Muse Glimmer 1.5 weight anatomy.** `Anatomy.from_pretrained("glimmer:1.5")` reads the local INT4 GGUF, dequantizes each FFN up-projection and the unembedding matrix, and SVD-maps all 52 layers. Suite keys: `glimmer:1.5`, `glimmer:30b`, `glimmer:medium`. Set `LLMINTENT_GLIMMER_GGUF` if the checkpoint is not under `~/models/Muse-Glimmer-1.5-30B-GGUF`. This path is weights-only (no activation forward). Large FFN SVDs use CUDA when the GPU is free.
 
 ## Changelog (1.9.0)
 
@@ -1288,6 +1298,26 @@ pipe.unload()
 Requires `pip install -e ".[live]"` (includes matplotlib/seaborn for viz).
 
 ---
+
+## Research pillars 1.10
+
+Release 1.10 adds circuit tracing, ground-truth recovery, dynamic anatomy, model differencing, and an automated scientist loop. Details: [`docs/PILLARS.md`](docs/PILLARS.md).
+
+```python
+from llmintent import run_groundtruth_suite, run_scientist, list_pillars
+
+print(list_pillars())
+report = run_groundtruth_suite()
+assert report["passed"]
+```
+
+```powershell
+llmintent pillars
+llmintent groundtruth
+llmintent scientist
+```
+
+The ground-truth suite uses a hand-wired sparse model with a planted semantic feature, arithmetic pathway, workspace coordinate, correlated decoy, and a deliberately absent mechanism. Recovery, rejection, and null results are the scientific check for the rest of the tooling.
 
 ## Visualization suite
 

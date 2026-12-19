@@ -52,6 +52,23 @@ def test_get_model_spec_ids():
     assert get_model_spec("legacy", "tiny").hf_id == "distilgpt2"
 
 
+def test_glimmer_15_suite_keys():
+    spec = get_model_spec("glimmer", "1.5")
+    assert spec.hf_id == "meta-models/Muse-Glimmer-1.5-30B"
+    assert spec.params_b == 29.6
+    assert get_model_spec("glimmer", "medium").hf_id == spec.hf_id
+    assert get_model_spec("muse", "30b").key == "glimmer:medium"
+    assert resolve_model_id(model="glimmer:1.5") == spec.hf_id
+    assert resolve_model_id(model="glimmer:30b") == spec.hf_id
+    assert len(list_models(family="glimmer")) == 1
+
+
+def test_windows_gguf_path_is_not_a_suite_key():
+    path = r"C:\Users\ehall\models\Muse-Glimmer-1.5-30B-GGUF\Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+    assert resolve_model_spec(model=path) is None
+    assert resolve_model_id(model=path) == path
+
+
 def test_qwen_27b_is_special_case():
     spec = get_model_spec("qwen", "27b")
     assert spec.hf_id == "Qwen/Qwen3.8-27B"

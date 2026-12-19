@@ -18,6 +18,7 @@ class ModelBundle:
     device: torch.device
     is_causal: bool
     num_layers: int
+    weights_only: bool = False
 
     @property
     def hidden_size(self) -> int:
@@ -62,6 +63,8 @@ def _is_causal_arch(name: str) -> bool:
             "glm",
             "chatglm",
             "opt-",
+            "glimmer",
+            "muse",
         )
     )
 
@@ -81,6 +84,12 @@ def load_model_bundle(
     ``load_in_4bit`` uses bitsandbytes NF4 (needed for 27B on a 24 GB GPU).
     When ``device_map`` is set (or 4-bit is on), do not call ``.to(device)``.
     """
+    from llmintent.gguf_weights import try_load_gguf_bundle
+
+    gguf_bundle = try_load_gguf_bundle(model_name, device=device)
+    if gguf_bundle is not None:
+        return gguf_bundle
+
     resolved_device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     use_causal = _is_causal_arch(model_name) if causal is None else causal
     use_device_map = device_map or ("auto" if load_in_4bit else None)
@@ -167,7 +176,7 @@ def _dtype_kw() -> str:
 
 def _looks_vl(model_name: str) -> bool:
     n = model_name.lower()
-    return any(h in n for h in ("qwen3.8", "qwen3.5", "qwen3_5", "-vl", "vision"))
+    return any(h in n for h in ("qwen3.8", "qwen3.5", "qwen3_5", "-vl", "vision", "glimmer"))
 
 
 def _load_tokenizer(model_name: str, *, trust_remote_code: bool):

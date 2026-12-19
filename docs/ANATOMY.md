@@ -162,8 +162,9 @@ MCP: [`docs/MCP.md`](MCP.md). Agents call `li_compile` → `li_anatomy` → `li_
 ```python
 from llmintent.anatomy import Anatomy, trajectory
 
-# Structural map from weights (GPT-2, Qwen, Mistral, GLM, …)
+# Structural map from weights (GPT-2, Qwen, Mistral, GLM, Glimmer GGUF, …)
 anat = Anatomy.from_pretrained("gpt2")
+# anat = Anatomy.from_pretrained("glimmer:1.5")  # local Muse Glimmer 1.5 GGUF
 print(anat.layer(7).responsible_for())
 print(anat.graph.mermaid())
 

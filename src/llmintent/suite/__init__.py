@@ -1,4 +1,4 @@
-"""Dedicated model suite: Qwen, Mistral, MiniMax, GLM (+ legacy SLMs)."""
+"""Dedicated model suite: Qwen, Mistral, MiniMax, GLM, Glimmer (+ legacy SLMs)."""
 
 from llmintent.suite.loader import load_suite_model, soft_pipeline
 from llmintent.suite.registry import (

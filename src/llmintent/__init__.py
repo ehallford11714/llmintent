@@ -117,6 +117,22 @@ from llmintent.live.monitor_runtime import (
     MonitorSignal,
     load_monitor_specs,
 )
+from llmintent.circuits import (
+    AttributionGraph,
+    CrossLayerTranscoder,
+    feature_attribution_graph,
+    fit_cross_layer_transcoder,
+)
+from llmintent.dynamic_anatomy import DynamicAnatomyReport, build_dynamic_anatomy
+from llmintent.groundtruth import SparseGroundTruthModel, run_groundtruth_suite
+from llmintent.modeldiff import ModelDiffReport, compare_models
+from llmintent.pillars import list_pillars, run_offline_pillar_smoke
+from llmintent.scientist import ScientistReport, run_scientist
+from llmintent.science import (
+    causal_abstraction_score,
+    fit_sparse_dictionary,
+    interchange_intervention,
+)
 
 __all__ = [
     "AnalysisReport",
@@ -221,6 +237,23 @@ __all__ = [
     "MonitorPointSpec",
     "MonitorSignal",
     "load_monitor_specs",
+    "AttributionGraph",
+    "CrossLayerTranscoder",
+    "feature_attribution_graph",
+    "fit_cross_layer_transcoder",
+    "DynamicAnatomyReport",
+    "build_dynamic_anatomy",
+    "SparseGroundTruthModel",
+    "run_groundtruth_suite",
+    "ModelDiffReport",
+    "compare_models",
+    "list_pillars",
+    "run_offline_pillar_smoke",
+    "ScientistReport",
+    "run_scientist",
+    "causal_abstraction_score",
+    "fit_sparse_dictionary",
+    "interchange_intervention",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -243,4 +276,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.9.0"
+__version__ = "1.10.0"

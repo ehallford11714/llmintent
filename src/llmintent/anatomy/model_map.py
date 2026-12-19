@@ -137,6 +137,8 @@ def layer_responsibilities_from_weights(bundle: Any, *, top_k: int = 4) -> list[
     import torch
     import torch.nn.functional as F
 
+    import sys
+
     from llmintent.models import get_ffn_weight, get_transformer_layers, get_unembedding_matrix
     from llmintent.svd import perform_svd_on_ffn
 
@@ -147,6 +149,8 @@ def layer_responsibilities_from_weights(bundle: Any, *, top_k: int = 4) -> list[
     out: list[LayerResponsibility] = []
     with torch.no_grad():
         for li, layer in enumerate(layers):
+            if n >= 24:
+                print(f"anatomy weights layer {li + 1}/{n}", file=sys.stderr, flush=True)
             intents = _empty_intents()
             tokens: list[str] = []
             try:

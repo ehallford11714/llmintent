@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Iterable
 
-FAMILIES: tuple[str, ...] = ("qwen", "mistral", "minimax", "glm", "legacy")
+FAMILIES: tuple[str, ...] = ("qwen", "mistral", "minimax", "glm", "glimmer", "legacy")
 SIZES: tuple[str, ...] = ("tiny", "small", "medium", "large", "xl")
 
 
@@ -351,7 +351,27 @@ _LEGACY: tuple[ModelSpec, ...] = (
     ),
 )
 
-_ALL: tuple[ModelSpec, ...] = _QWEN + _MISTRAL + _MINIMAX + _GLM + _LEGACY
+_GLIMMER: tuple[ModelSpec, ...] = (
+    ModelSpec(
+        family="glimmer",
+        size="medium",
+        hf_id="meta-models/Muse-Glimmer-1.5-30B",
+        params_b=29.6,
+        vram_gb_fp16=60.0,
+        description="Muse Glimmer 1.5 30B — local INT4 GGUF weight anatomy",
+        alternates=(
+            "meta-models/Muse-Glimmer-1.5-30B-INT4",
+            "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        ),
+        notes=(
+            "52 layers, hidden 6656, vocab 202048. LLMIntent reads the local GGUF "
+            "(LLMINTENT_GLIMMER_GGUF or ~/models/Muse-Glimmer-1.5-30B-GGUF) and "
+            "dequantizes FFN / unembed on CPU. Weights-only: no activation forward."
+        ),
+    ),
+)
+
+_ALL: tuple[ModelSpec, ...] = _QWEN + _MISTRAL + _MINIMAX + _GLM + _GLIMMER + _LEGACY
 _BY_KEY: dict[str, ModelSpec] = {s.key: s for s in _ALL}
 _BY_FAMILY: dict[str, dict[str, ModelSpec]] = {}
 for _spec in _ALL:
@@ -375,6 +395,15 @@ _QWEN_27B = ModelSpec(
 _BY_KEY["qwen:27b"] = _QWEN_27B
 _BY_FAMILY.setdefault("qwen", {})["27b"] = _QWEN_27B
 
+# Muse Glimmer 1.5 aliases. Five-tier list stays one medium row.
+_GLIMMER_15 = _GLIMMER[0]
+_BY_KEY["glimmer:1.5"] = _GLIMMER_15
+_BY_KEY["glimmer:30b"] = _GLIMMER_15
+_BY_FAMILY.setdefault("glimmer", {})["1.5"] = _GLIMMER_15
+_BY_FAMILY["glimmer"]["30b"] = _GLIMMER_15
+for _sz in SIZES:
+    _BY_FAMILY["glimmer"][_sz] = _GLIMMER_15
+
 
 def _norm_family(family: str) -> str:
     f = family.strip().lower()
@@ -391,6 +420,10 @@ def _norm_family(family: str) -> str:
         "zai": "glm",
         "gpt2": "legacy",
         "slm": "legacy",
+        "muse": "glimmer",
+        "muse-glimmer": "glimmer",
+        "museglimmer": "glimmer",
+        "meta": "glimmer",
     }
     return aliases.get(f, f)
 
@@ -410,6 +443,11 @@ def _norm_size(size: str) -> str:
         "qwen27": "27b",
         "qwen3.8-27b": "27b",
         "qwen3.8": "27b",
+        "1.5": "1.5",
+        "glimmer1.5": "1.5",
+        "muse-glimmer-1.5": "1.5",
+        "30": "30b",
+        "30b": "30b",
     }
     return aliases.get(s, s)
 
@@ -422,7 +460,11 @@ def get_model_spec(family: str, size: str = "medium") -> ModelSpec:
         raise KeyError(f"Unknown family {family!r}. Available: {list(FAMILIES)}")
     table = _BY_FAMILY[fam]
     if sz not in table:
-        extra = " (also 27b for qwen)" if fam == "qwen" else ""
+        extra = ""
+        if fam == "qwen":
+            extra = " (also 27b for qwen)"
+        elif fam == "glimmer":
+            extra = " (also 1.5 / 30b for glimmer)"
         raise KeyError(
             f"Unknown size {size!r} for family {fam!r}. "
             f"Available: {list(SIZES)}{extra}"

@@ -53,7 +53,7 @@ def load_eval_texts(
                 break
         if texts:
             return texts
-    except ImportError:
+    except Exception:
         pass
 
     return _fallback_corpus(limit)

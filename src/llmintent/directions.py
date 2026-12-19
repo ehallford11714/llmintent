@@ -313,6 +313,90 @@ def transfer_retention_ratio(
     return float(rho), tier
 
 
+def attention_guided_features(
+    H_seq: np.ndarray,
+    attention_weights: np.ndarray | None = None,
+) -> np.ndarray:
+    """Attention-weighted token features. ``H_seq`` is ``(n, t, d)``."""
+    arr = np.asarray(H_seq, dtype=np.float64)
+    if arr.ndim != 3:
+        raise ValueError("H_seq must be (n_samples, seq, hidden)")
+    if attention_weights is None:
+        return pool_sequence_activations(arr, mode="mean")
+    w = np.asarray(attention_weights, dtype=np.float64)
+    if w.ndim == 1:
+        w = np.broadcast_to(w, arr.shape[:2])
+    if w.shape != arr.shape[:2]:
+        raise ValueError(f"attention_weights shape {w.shape} != {arr.shape[:2]}")
+    w = np.clip(w, 0.0, None)
+    w = w / np.clip(w.sum(axis=1, keepdims=True), 1e-12, None)
+    return np.einsum("bt,btd->bd", w, arr)
+
+
+def select_intervention_layer(
+    layer_scores: dict[int, float] | list[float],
+) -> int:
+    """Pick the layer with the strongest causal or probe score."""
+    if isinstance(layer_scores, dict):
+        return int(max(layer_scores, key=layer_scores.get))
+    scores = list(layer_scores)
+    if not scores:
+        raise ValueError("layer_scores is empty")
+    return int(max(range(len(scores)), key=lambda i: scores[i]))
+
+
+def context_adaptive_direction(
+    directions_by_context: dict[str, np.ndarray],
+    context: str,
+    *,
+    fallback: str | None = None,
+) -> np.ndarray:
+    """Select a steering/probe direction for the current context."""
+    if context in directions_by_context:
+        return _unit(directions_by_context[context])
+    if fallback and fallback in directions_by_context:
+        return _unit(directions_by_context[fallback])
+    if not directions_by_context:
+        raise ValueError("no context directions")
+    # Mean direction as a conservative fallback
+    stacked = np.stack([_unit(v) for v in directions_by_context.values()])
+    return _unit(stacked.mean(axis=0))
+
+
+def nonlinear_steer(
+    h: np.ndarray,
+    direction: np.ndarray,
+    *,
+    coeff: float = 1.0,
+    quadratic: float = 0.0,
+) -> np.ndarray:
+    """Linear steer plus optional quadratic context term along the same axis."""
+    hv = np.asarray(h, dtype=np.float64).reshape(-1)
+    w = _unit(direction)
+    proj = float(np.dot(hv, w))
+    return hv + float(coeff) * w + float(quadratic) * proj * w
+
+
+def optimize_intervention(
+    direction: np.ndarray,
+    *,
+    target_gain: float,
+    kl: float,
+    lam: float = 0.5,
+    gamma: float = 0.1,
+    strengths: tuple[float, ...] = (0.25, 0.5, 1.0, 1.5, 2.0),
+) -> dict[str, float]:
+    """Grid-search strength for ``R - λ KL - γ ||δ||²``."""
+    w = _unit(direction)
+    best = {"strength": 0.0, "objective": -1e18, "norm": 0.0}
+    for s in strengths:
+        delta = float(s) * w
+        obj = float(target_gain) * float(s) - float(lam) * float(kl) * float(s) - float(gamma) * float(np.dot(delta, delta))
+        if obj > best["objective"]:
+            best = {"strength": float(s), "objective": float(obj), "norm": float(np.linalg.norm(delta))}
+    return best
+
+
 def probe_gated_steer_vector(
     h: np.ndarray,
     read_dir: np.ndarray,
@@ -337,10 +421,15 @@ __all__ = [
     "DEFAULT_LAMBDAS_TAU",
     "DiscriminantFamily",
     "ReadWriteSelection",
+    "attention_guided_features",
+    "context_adaptive_direction",
     "fit_discriminant_family",
     "fit_linear_transfer_map",
+    "nonlinear_steer",
+    "optimize_intervention",
     "pool_sequence_activations",
     "probe_gated_steer_vector",
+    "select_intervention_layer",
     "select_read_write_directions",
     "transfer_probe_direction",
     "transfer_retention_ratio",

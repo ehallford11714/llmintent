@@ -1,4 +1,4 @@
-# LLMIntent Model Suite — Qwen / Mistral / MiniMax / GLM
+# LLMIntent Model Suite — Qwen / Mistral / MiniMax / GLM / Glimmer
 
 Curated Hugging Face (and API) targets for intent analysis beyond the legacy
 GPT-2 / DistilGPT-2 CI defaults. Research snapshot: **July 2026**.
@@ -24,7 +24,8 @@ session actually runs.
 | Env var | Purpose |
 |---------|---------|
 | `LLMINTENT_MODEL` | Override HF id or `family:size` |
-| `LLMINTENT_FAMILY` | `qwen` \| `mistral` \| `minimax` \| `glm` \| `legacy` |
+| `LLMINTENT_FAMILY` | `qwen` \| `mistral` \| `minimax` \| `glm` \| `glimmer` \| `legacy` |
+| `LLMINTENT_GLIMMER_GGUF` | Local Muse Glimmer 1.5 GGUF file or directory |
 | `LLMINTENT_SIZE` | `tiny` \| `small` \| `medium` \| `large` \| `xl` |
 | `LLMINTENT_DEVICE` | Torch device string |
 | `LLMINTENT_LOAD_TEST` | Set to `1` to enable optional weight-download tests |
@@ -118,6 +119,23 @@ MiniMax open text weights are **large MoE** models; there is no public sub-billi
 | xl | `gpt2-xl` | |
 
 These remain the **safe default** when no family is requested and for AutoCausal soft imports that must not pull multi-GB weights.
+
+---
+
+## Muse Glimmer 1.5 (Meta — local GGUF)
+
+| Key | Target | Notes |
+|-----|--------|-------|
+| `glimmer:1.5` / `glimmer:30b` / `glimmer:medium` | `meta-models/Muse-Glimmer-1.5-30B` | 52 layers, hidden 6656, vocab 202048 |
+
+LLMIntent reads the local INT4 GGUF (`Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`) rather than the ~60 GB BF16 checkpoint. Search order: `LLMINTENT_GLIMMER_GGUF`, then `~/models/Muse-Glimmer-1.5-30B-GGUF`. FFN up-projections and `output.weight` are dequantized on CPU so a running llama-server can keep the GPU.
+
+```python
+from llmintent.anatomy import Anatomy
+Anatomy.from_pretrained("glimmer:1.5")
+```
+
+This path is **weights-only**: Anatomy SVD-maps FFN blocks; activation traces and residual ablation need a transformers forward pass.
 
 ---
 
