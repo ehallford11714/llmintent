@@ -49,6 +49,15 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_agents` | List or run dedicated agents |
 | `li_open_problems` | Open science register |
 | `li_internal_logits` | Semantic readout of internal logits and HTML/PNG viz |
+| `li_high_value` | Real-model recovery, backup repair, causal intention, public SAE eval |
+| `li_combinations` | Six combination experiments with patch/ablation evidence |
+| `li_autopsy` | Surgical weight prune, then isolated study of kept vs excised tissue |
+| `li_shift` | Distribution impact analysis and shift studies |
+| `li_surgery` | Excision, transplant, node analysis, and chunking |
+| `li_excision` | Node or path excision |
+| `li_transplant` | Donor-to-base transplant |
+| `li_nodes` | Multi-granular node analysis |
+| `li_chunking` | Residual chunking and graft |
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 

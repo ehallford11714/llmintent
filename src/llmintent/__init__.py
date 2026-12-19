@@ -149,6 +149,9 @@ from llmintent.iterate import run_iterative_build
 from llmintent.localize import run_localization_suite
 from llmintent.scope import open_problems, run_scope_suite
 from llmintent.internal_logits import interpret_logit_stack, run_internal_logit_demo
+from llmintent.autopsy import run_autopsy_suite, study_in_isolation
+from llmintent.shift import run_shift_suite, distribution_impact
+from llmintent.surgery import run_surgery_suite
 
 __all__ = [
     "AnalysisReport",
@@ -291,6 +294,11 @@ __all__ = [
     "run_scope_suite",
     "interpret_logit_stack",
     "run_internal_logit_demo",
+    "run_autopsy_suite",
+    "study_in_isolation",
+    "run_shift_suite",
+    "distribution_impact",
+    "run_surgery_suite",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -313,4 +321,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.12.0"
+__version__ = "1.13.0"

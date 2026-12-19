@@ -459,6 +459,14 @@ python -m llmintent models list
 
 Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714/intent-isolates), LatentIntentInspect) may still be installed separately; the suite re-exports them when present.
 
+## Autopsy
+
+`llmintent autopsy` surgically prunes weights, then studies the kept circuit and the excised tissue in isolation. Sufficiency, necessity, and a random-mask control are required. See [`docs/AUTOPSY.md`](docs/AUTOPSY.md).
+
+## Changelog (1.13.0)
+
+**Autopsy, shift studies, and surgical analysis.** Adds weight autopsy, distribution-impact and shift studies, excision, transplant, multi-granular node analysis, and residual chunking. Each technique is bridged to research and exposed through CLI, dedicated agents, and MCP tools `li_autopsy`, `li_shift`, `li_surgery`, `li_excision`, `li_transplant`, `li_nodes`, and `li_chunking`. Rationales: [`docs/AUTOPSY.md`](docs/AUTOPSY.md), [`docs/SHIFT.md`](docs/SHIFT.md), [`docs/SURGERY.md`](docs/SURGERY.md).
+
 ## Changelog (1.12.0)
 
 **High-value recovery and six combination experiments.** Adds real-model recovery for Qwen 27B NF4 when the 5090 has free VRAM, workspace writes that retest backup repair, intention/actuation as a patched causal variable, public SAE loads with dominance-aware eval, and scientist claims that require an ablation or patch. Combination suites join workspace+CoAx+context restoration, J-space+DAS/PLOT, ground truth+27B residuals, monitors+SAE restoration+obfuscation tax, causal model diffs, and isolates+prompt-circuit families. Also ships internal-logit semantic readouts and logit visualizations from the previous expansion.

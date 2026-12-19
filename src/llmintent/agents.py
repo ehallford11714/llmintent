@@ -154,6 +154,72 @@ def agent_open_problems() -> dict[str, Any]:
     }
 
 
+def agent_autopsy() -> dict[str, Any]:
+    from llmintent.autopsy import run_autopsy_suite
+
+    return _agent("autopsy", "Surgical prune and isolated study", run_autopsy_suite)
+
+
+def agent_shift() -> dict[str, Any]:
+    from llmintent.shift import run_shift_suite
+
+    return _agent("shift", "Distribution impact and shift studies", run_shift_suite)
+
+
+def agent_surgery() -> dict[str, Any]:
+    from llmintent.surgery import run_surgery_suite
+
+    return _agent("surgery", "Excision, transplant, nodes, and chunks", run_surgery_suite)
+
+
+def agent_excision() -> dict[str, Any]:
+    from llmintent.surgery import run_surgery_suite
+
+    report = run_surgery_suite()
+    return {
+        "agent": "excision",
+        "gap": "Node and path excision",
+        "passed": bool(report["checks"]["excision_zeros_signal"]),
+        "report": report,
+    }
+
+
+def agent_transplant() -> dict[str, Any]:
+    from llmintent.surgery import run_surgery_suite
+
+    report = run_surgery_suite()
+    return {
+        "agent": "transplant",
+        "gap": "Donor-to-base transplant",
+        "passed": bool(report["checks"]["transplant_moves_signal"]),
+        "report": report,
+    }
+
+
+def agent_nodes() -> dict[str, Any]:
+    from llmintent.surgery import run_surgery_suite
+
+    report = run_surgery_suite()
+    return {
+        "agent": "nodes",
+        "gap": "Multi-granular node analysis",
+        "passed": bool(report["checks"]["node_finds_signal"] and report["checks"]["block_ranks_signal"]),
+        "report": report,
+    }
+
+
+def agent_chunking() -> dict[str, Any]:
+    from llmintent.surgery import run_surgery_suite
+
+    report = run_surgery_suite()
+    return {
+        "agent": "chunking",
+        "gap": "Residual chunking and graft",
+        "passed": bool(report["checks"]["chunks_split_regimes"] and report["checks"]["graft_writes_chunk"]),
+        "report": report,
+    }
+
+
 AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "faithful_circuits": agent_faithful_circuits,
     "groundtruth": agent_groundtruth,
@@ -172,6 +238,13 @@ AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "open_problems": agent_open_problems,
     "high_value": agent_high_value,
     "combinations": agent_combinations,
+    "autopsy": agent_autopsy,
+    "shift": agent_shift,
+    "surgery": agent_surgery,
+    "excision": agent_excision,
+    "transplant": agent_transplant,
+    "nodes": agent_nodes,
+    "chunking": agent_chunking,
 }
 
 

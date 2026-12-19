@@ -280,6 +280,41 @@ MCP_TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "li_shift",
+        "description": "Distribution impact analysis, shift studies, and autopsy-under-shift.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_autopsy",
+        "description": "Surgically prune weights, then study kept and excised tissue in isolation.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_surgery",
+        "description": "Excision, transplant, node analysis, and chunking with research anchors.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_excision",
+        "description": "Excise nodes or a path and measure the necessity effect.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_transplant",
+        "description": "Transplant donor node values into a base state.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_nodes",
+        "description": "Score nodes at neuron and block granularity.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_chunking",
+        "description": "Segment residual trajectories into chunks and graft a donor chunk.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "li_combinations",
         "description": "Run the six combination experiments with patch/ablation evidence.",
         "inputSchema": {
@@ -506,6 +541,34 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
             pull=bool(args.get("pull", False)),
             model=str(args.get("model") or "qwen:27b"),
         )
+    if name == "li_shift":
+        from llmintent.shift import run_shift_suite
+
+        return run_shift_suite()
+    if name == "li_autopsy":
+        from llmintent.autopsy import run_autopsy_suite
+
+        return run_autopsy_suite()
+    if name == "li_surgery":
+        from llmintent.surgery import run_surgery_suite
+
+        return run_surgery_suite()
+    if name == "li_excision":
+        from llmintent.agents import agent_excision
+
+        return agent_excision()
+    if name == "li_transplant":
+        from llmintent.agents import agent_transplant
+
+        return agent_transplant()
+    if name == "li_nodes":
+        from llmintent.agents import agent_nodes
+
+        return agent_nodes()
+    if name == "li_chunking":
+        from llmintent.agents import agent_chunking
+
+        return agent_chunking()
     if name == "li_combinations":
         from llmintent.combinations import run_combination_suite
 

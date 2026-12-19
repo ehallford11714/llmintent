@@ -232,6 +232,13 @@ def main(argv: list[str] | None = None) -> int:
     high.add_argument("--real", action="store_true", help="Load Qwen 27B NF4 when hardware allows")
     high.add_argument("--pull", action="store_true")
     high.add_argument("--model", default="qwen:27b")
+    autopsy = sub.add_parser("autopsy", help="Surgically prune weights and study kept vs excised tissue in isolation")
+    shift = sub.add_parser("shift", help="Distribution impact analysis and shift studies")
+    surgery = sub.add_parser("surgery", help="Excision, transplant, node analysis, and chunking")
+    excision = sub.add_parser("excision", help="Excise nodes and measure necessity")
+    transplant = sub.add_parser("transplant", help="Transplant donor nodes into a base state")
+    nodes = sub.add_parser("nodes", help="Multi-granular node analysis")
+    chunking = sub.add_parser("chunking", help="Chunk residual trajectories and graft a donor chunk")
     combos = sub.add_parser("combinations", help="Run the six combination experiments")
     combos.add_argument("--real", action="store_true", help="Load Qwen 27B for the ground-truth bridge")
 
@@ -288,6 +295,41 @@ def main(argv: list[str] | None = None) -> int:
         from llmintent.high_value import run_high_value_suite
 
         print(json.dumps(run_high_value_suite(real=bool(args.real), pull=bool(args.pull), model=args.model), indent=2))
+        return 0
+    if args.command == "surgery":
+        from llmintent.surgery import run_surgery_suite
+
+        print(json.dumps(run_surgery_suite(), indent=2))
+        return 0
+    if args.command == "excision":
+        from llmintent.agents import agent_excision
+
+        print(json.dumps(agent_excision(), indent=2))
+        return 0
+    if args.command == "transplant":
+        from llmintent.agents import agent_transplant
+
+        print(json.dumps(agent_transplant(), indent=2))
+        return 0
+    if args.command == "nodes":
+        from llmintent.agents import agent_nodes
+
+        print(json.dumps(agent_nodes(), indent=2))
+        return 0
+    if args.command == "chunking":
+        from llmintent.agents import agent_chunking
+
+        print(json.dumps(agent_chunking(), indent=2))
+        return 0
+    if args.command == "shift":
+        from llmintent.shift import run_shift_suite
+
+        print(json.dumps(run_shift_suite(), indent=2))
+        return 0
+    if args.command == "autopsy":
+        from llmintent.autopsy import run_autopsy_suite
+
+        print(json.dumps(run_autopsy_suite(), indent=2))
         return 0
     if args.command == "combinations":
         from llmintent.combinations import run_combination_suite
