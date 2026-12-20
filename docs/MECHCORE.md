@@ -137,13 +137,31 @@ llmintent hooks --backend all
 
 TensorFlow is optional at install time (`pip install "llmintent[tensorflow]"`). If it is not installed, identification reports the backend as unavailable and does not invent Keras hooks. When TensorFlow is present, the pipeline anchors each Keras layer and checks native parity.
 
+## 1.18 runtime
+
+The 1.18 runtime adds:
+
+- Graph IR from `torch.fx`, with `torch.export` and module-order fallbacks
+- Architecture adapters that report unsupported operations
+- Eager attention sites: Q, K, V, scores, patterns, head outputs
+- A cache-aware experiment compiler and resource estimate
+- TraceStore feature tables
+- MechBench checks for parity, hook cleanup, IR, adapters, attention, and replay
+
+```powershell
+llmintent mechbench
+python -m mechcore.mcp
+```
+
+MechBench verifies the local runtime. It is not a TransformerLens bake-off, and it does not claim distributed or multi-GPU coverage.
+
 ## CLI and MCP
 
 ```powershell
 llmintent mechcore
 ```
 
-MCP tool: `li_mechcore`. Dedicated agent: `mechcore`.
+MCP tools: `li_mechcore`, `li_mechbench`, `li_graph_ir`, `li_adapter`, `li_attention`, `li_compile_experiment`, `li_mcp_catalog`. Dedicated agents: `mechcore`, `mechbench`. Separate server: `python -m mechcore.mcp`.
 
 ## Limits
 

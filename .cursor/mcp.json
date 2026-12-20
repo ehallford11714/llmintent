@@ -7,6 +7,14 @@
         "PYTHONUTF8": "1",
         "PYTHONPATH": "${workspaceFolder}/src"
       }
+    },
+    "mechcore": {
+      "command": "python",
+      "args": ["-m", "mechcore.mcp"],
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
     }
   }
 }

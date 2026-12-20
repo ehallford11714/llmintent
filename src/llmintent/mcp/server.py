@@ -12,17 +12,16 @@ from typing import Any
 from llmintent.mcp.install import host_configs
 from llmintent.mcp.protocol import run_mcp_loop
 
-INSTRUCTIONS = """LLMIntent MCP — anatomy, isolates, and 1.11 research agents.
+INSTRUCTIONS = """LLMIntent MCP — agent tools for interpretation, instrumentation, and evidence.
 
 Typical loop:
-1. li_compile — closed region catalogue for a prompt
-2. li_anatomy — what each region does and how occupancy varies through spans
-3. li_draft — SLM/template (or your agent) writes the prose report
-4. Optional: li_isolates, li_motifs, li_iv, li_latent (rule backend stays offline)
-5. Research agents: li_hardware, li_iterate, li_faithful, li_groundtruth,
-   li_dictionaries, li_localize, li_scientist, li_self_repair, li_prompt_circuits,
-   li_modeldiff, li_steering, li_monitors, li_cot, li_multimodal, li_open_problems
+1. li_mcp_catalog — see which MCP servers are available
+2. li_compile / li_anatomy / li_trajectory — offline prompt map
+3. li_identify / li_pipeline / li_mechbench — hook sites and runtime checks
+4. li_scientist — keep a claim only with an ablation or patch
+5. li_draft — write the report from the structured map
 
+Sibling servers, when installed: mechcore, extractum, autocausal, datamine, causalbridge.
 Do not claim fly neuropils inside the LLM. Residuals are correlates.
 Open science problems stay labeled open.
 """
@@ -354,6 +353,36 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "li_mcp_catalog",
+        "description": "List available MCP servers and the recommended agent loop.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_mechbench",
+        "description": "Run MechBench infrastructure checks: IR, adapters, hooks, attention, compiler.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_graph_ir",
+        "description": "Extract Mechanistic Graph IR from a tiny torch model or the offline stack.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_adapter",
+        "description": "Detect an architecture adapter and report unsupported operations.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_attention",
+        "description": "Capture eager Q/K/V, scores, patterns, and QK/OV decompositions.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "li_compile_experiment",
+        "description": "Compile and execute a cache-aware intervention plan.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "li_tripartite_intent",
         "description": (
             "Decompose a turn into Request Intent, Inferred User Intent (BSD), "
@@ -389,6 +418,44 @@ def dispatch(name: str, args: dict[str, Any] | None = None) -> Any:
     args = args or {}
     text = str(args.get("text") or "")
 
+    if name == "li_mcp_catalog":
+        from llmintent.mcp.catalog import mcp_catalog
+
+        return mcp_catalog()
+    if name == "li_mechbench":
+        from mechcore.mechbench.suite import run_mechbench
+
+        return run_mechbench()
+    if name == "li_graph_ir":
+        from mechcore.ir.extract import extract_ir
+        from mechcore.pipeline import TinyTorch
+
+        return extract_ir(TinyTorch()).to_dict()
+    if name == "li_adapter":
+        from mechcore.adapters.detect import detect_adapter
+        from mechcore.pipeline import TinyTorch
+
+        adapter = detect_adapter(TinyTorch())
+        return {"adapter": adapter.name, "capabilities": adapter.capabilities(), "nodes": adapter.discover_nodes()}
+    if name == "li_attention":
+        import torch
+        from mechcore.attention.sites import EagerAttention, capture_attention, decompose_qk_ov
+
+        module = EagerAttention()
+        return {"capture": capture_attention(module, torch.randn(1, 4, 8)), "decompose": decompose_qk_ov(module)}
+    if name == "li_compile_experiment":
+        from mechcore.core.node import NodeRef
+        from mechcore.interventions.ops import Ablate
+        from mechcore.model import ArrayModel
+        from mechcore.runtime.compiler import compile_experiment
+
+        model = ArrayModel()
+        return compile_experiment(
+            model,
+            prompt="mcp",
+            interventions=[Ablate(target=NodeRef(layer=1, component="residual", tensor="post"), mode="zero")],
+            optimize=["cache_reuse"],
+        ).execute()
     if name == "li_status":
         return _status()
     if name == "li_install":

@@ -208,6 +208,12 @@ def agent_nodes() -> dict[str, Any]:
     }
 
 
+def agent_mechbench() -> dict[str, Any]:
+    from mechcore.mechbench.suite import run_mechbench
+
+    return _agent("mechbench", "Verified mechanistic infrastructure", run_mechbench)
+
+
 def agent_hooks() -> dict[str, Any]:
     from mechcore.pipeline import run_backend_pipelines
 
@@ -259,6 +265,7 @@ AGENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "chunking": agent_chunking,
     "mechcore": agent_mechcore,
     "hooks": agent_hooks,
+    "mechbench": agent_mechbench,
 }
 
 

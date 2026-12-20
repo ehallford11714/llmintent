@@ -112,7 +112,16 @@ TensorFlow is optional. If it is not installed, the pipeline reports the backend
 
 ### Let an agent run the same tools
 
-The MCP server exposes compile, anatomy, trajectory, autopsy, shift, surgery, MechanisticCore, and hook identification. An agent can ask `li_identify` which sites exist, `li_pipeline` to capture and intervene, and `li_scientist` to keep only hypotheses that carry an ablation or patch.
+The MCP server exposes compile, anatomy, trajectory, autopsy, shift, surgery, MechanisticCore, hook identification, Graph IR, adapters, attention sites, and MechBench. An agent can ask `li_mcp_catalog` which servers are available, `li_identify` which sites exist, `li_pipeline` to capture and intervene, `li_mechbench` to verify the runtime, and `li_scientist` to keep only hypotheses that carry an ablation or patch.
+
+```powershell
+llmintent mcp --install
+llmintent mcp-catalog
+python -m llmintent.mcp
+python -m mechcore.mcp
+```
+
+Sibling servers, when those packages are installed: Extractum, AutoCausal, DataMine, and CausalBridge.
 
 ## What it does not claim
 
@@ -616,6 +625,10 @@ Standalone extractable libs ([intent-isolates](https://github.com/ehallford11714
 ## Autopsy
 
 `llmintent autopsy` surgically prunes weights, then studies the kept circuit and the excised tissue in isolation. Sufficiency, necessity, and a random-mask control are required. See [`docs/AUTOPSY.md`](docs/AUTOPSY.md).
+
+## Changelog (1.18.0)
+
+**Mechanistic runtime and agent MCP.** Adds Graph IR extraction, architecture adapters that report unsupported sites, eager attention Q/K/V capture, a cache-aware experiment compiler, TraceStore feature tables, MechBench checks, and MCP servers for agents. LLMIntent tools: `li_mcp_catalog`, `li_mechbench`, `li_graph_ir`, `li_adapter`, `li_attention`, `li_compile_experiment`. Separate servers: `python -m mechcore.mcp`, `python -m datamine.mcp`, `python -m causalbridge.mcp`. Write-ups: [`docs/MECHCORE.md`](docs/MECHCORE.md), [`docs/MCP.md`](docs/MCP.md).
 
 ## Changelog (1.17.0)
 

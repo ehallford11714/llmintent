@@ -242,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     mechcore = sub.add_parser("mechcore", help="MechanisticCore graph, intervention, and experiment suite")
     hooks = sub.add_parser("hooks", help="Identify and run PyTorch or TensorFlow hook pipelines")
     hooks.add_argument("--backend", default="pytorch", choices=["pytorch", "tensorflow", "all"])
+    mechbench = sub.add_parser("mechbench", help="Run MechBench infrastructure checks")
+    mcp_catalog = sub.add_parser("mcp-catalog", help="List MCP servers available to agents")
     combos = sub.add_parser("combinations", help="Run the six combination experiments")
     combos.add_argument("--real", action="store_true", help="Load Qwen 27B for the ground-truth bridge")
 
@@ -323,6 +325,16 @@ def main(argv: list[str] | None = None) -> int:
         from llmintent.agents import agent_chunking
 
         print(json.dumps(agent_chunking(), indent=2))
+        return 0
+    if args.command == "mechbench":
+        from mechcore.mechbench.suite import run_mechbench
+
+        print(json.dumps(run_mechbench(), indent=2))
+        return 0
+    if args.command == "mcp-catalog":
+        from llmintent.mcp.catalog import mcp_catalog
+
+        print(json.dumps(mcp_catalog(), indent=2))
         return 0
     if args.command == "hooks":
         from mechcore.pipeline import run_backend_pipelines, run_hook_pipeline

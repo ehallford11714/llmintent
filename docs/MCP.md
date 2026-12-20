@@ -62,10 +62,29 @@ This repo already ships [`.cursor/mcp.json`](../.cursor/mcp.json). Point `PYTHON
 | `li_identify` | Identify and anchor PyTorch or TensorFlow hook sites |
 | `li_hooks` | Hook backend status and pipeline report |
 | `li_pipeline` | Identify, hook, capture, and intervene on PyTorch or TensorFlow |
+| `li_mcp_catalog` | List available MCP servers and the recommended agent loop |
+| `li_mechbench` | MechBench checks for IR, adapters, hooks, attention, and the compiler |
+| `li_graph_ir` | Extract Mechanistic Graph IR |
+| `li_adapter` | Detect an architecture adapter and report unsupported operations |
+| `li_attention` | Capture eager Q/K/V, scores, patterns, and QK/OV decompositions |
+| `li_compile_experiment` | Compile and execute a cache-aware intervention plan |
+
+## Other MCP servers
+
+| Server | Command | Role |
+|--------|---------|------|
+| LLMIntent | `python -m llmintent.mcp` | Interpretation, anatomy, research agents |
+| MechanisticCore | `python -m mechcore.mcp` | Graph IR, adapters, attention, MechBench |
+| Extractum | `python -m extractum.mcp` | Grounded project evidence |
+| AutoCausal | `python -m autocausal.mcp` | Causal estimation |
+| DataMine | `python -m datamine.mcp` | Feature and pattern mining |
+| CausalBridge | `python -m causalbridge.mcp` | App discovery and workflows |
+
+`llmintent mcp --install` prints host JSON for every catalogued server. A missing package stays listed as unavailable.
 
 Resource `anatomy://atlas` and prompt `anatomy_report` are also advertised.
 
-Typical agent loop: `li_compile` → `li_anatomy` → `li_trajectory` → `li_draft`.
+Typical agent loop: `li_mcp_catalog` → `li_compile` → `li_anatomy` → `li_identify` → `li_pipeline` → `li_mechbench` → `li_scientist` → `li_draft`.
 
 ## SLM / agent guide
 
