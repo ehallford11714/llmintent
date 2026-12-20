@@ -48,8 +48,10 @@ def run_core_benchmarks(seed: int = 0) -> dict[str, Any]:
 
     acts = np.stack([model.trace(f"row {i}")[node] for i in range(16)])
     space = FeatureSpace.fit(acts, method="pca", n_features=3, seed=seed)
-    recon = space.reconstruct(acts)
-    recon_mse = float(np.mean((recon - (acts - acts.mean(0))) ** 2))
+    # FeatureSpace stores a basis only. Use the same origin as the PCA fit.
+    centered = acts - acts.mean(axis=0)
+    recon = space.reconstruct(centered)
+    recon_mse = float(np.mean((recon - centered) ** 2))
     model.register_feature_space(node.key(), space)
 
     circuit = discover_circuit(model, prompt, method="acdc", keep=1)

@@ -97,13 +97,16 @@ def _ram_gb() -> float:
                 return float(stat.ullTotalPhys) / 1e9
             except Exception:
                 return 0.0
-        pages = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
-        count = os.sysconf("SC_PHYS_PAGES") if hasattr(os, "sysconf") else 0
-        return float(pages * count) / 1e9 if pages and count else 0.0
+        try:
+            pages = os.sysconf("SC_PAGE_SIZE")
+            count = os.sysconf("SC_PHYS_PAGES")
+        except (AttributeError, ValueError, OSError):
+            return 0.0
+        return float(pages * count) / 1e9 if pages > 0 and count > 0 else 0.0
 
 
 def probe_hardware(cache_dir: str | Path | None = None) -> HardwareProfile:
-    """Detect CUDA device, VRAM, RAM, and free disk."""
+    """Detect CUDA, Metal, RAM, and free disk."""
     notes: list[str] = []
     cuda = False
     gpu_name = None
@@ -122,12 +125,19 @@ def probe_hardware(cache_dir: str | Path | None = None) -> HardwareProfile:
             free, total = torch.cuda.mem_get_info(0)
             vram_free = float(free) / 1e9
             vram_total = float(total) / 1e9
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            device = "mps"
+            gpu_name = "Apple Metal"
+            notes.append("Metal uses shared system memory. CUDA VRAM figures do not apply.")
     except Exception as exc:
-        notes.append(f"torch CUDA probe failed: {exc}")
+        notes.append(f"torch accelerator probe failed: {exc}")
 
     ram = _ram_gb()
-    root = Path(cache_dir) if cache_dir else Path.home()
+    root = Path(cache_dir).expanduser().absolute() if cache_dir else Path.home()
     try:
+        # The model cache may not exist on first use.
+        while not root.exists() and root.parent != root:
+            root = root.parent
         disk_free = float(shutil.disk_usage(root).free) / 1e9
     except Exception:
         disk_free = 0.0
@@ -139,6 +149,8 @@ def probe_hardware(cache_dir: str | Path | None = None) -> HardwareProfile:
         tier = "cuda_mid"
     elif cuda:
         tier = "cuda_low"
+    elif device == "mps":
+        tier = "mps"
     else:
         tier = "cpu"
     if cuda and vram_free < 4:
@@ -167,10 +179,10 @@ def feasibility_plan(
     allow_pull = bool(pull and hw.disk_free_gb >= 8)
     if pull and not allow_pull:
         reasons.append("disk free < 8 GB; public pulls disabled")
-    if hw.tier == "cpu":
+    if hw.tier in ("cpu", "mps"):
         return FeasibilityPlan(
             tier=hw.tier,
-            device="cpu",
+            device=hw.device,
             allow_pull=False,
             allow_public_sae=False,
             allow_public_clt=False,
@@ -178,7 +190,7 @@ def feasibility_plan(
             max_batch=16,
             max_features=32,
             dictionary_budget_gb=0.0,
-            reasons=reasons + ["CPU-only: local testbeds only"],
+            reasons=reasons + [f"{hw.device.upper()}: local testbeds only"],
         )
     if hw.tier == "cuda_low" or hw.vram_free_gb < 4:
         return FeasibilityPlan(

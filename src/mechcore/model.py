@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from hashlib import sha256
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -22,7 +23,9 @@ from mechcore.interventions.ops import Intervention, Patch
 
 
 def _prompt_vector(prompt: str, width: int) -> np.ndarray:
-    rng = np.random.default_rng(abs(hash(prompt)) % (2**32))
+    # Python's randomized hash made offline fixtures differ across processes.
+    seed = int.from_bytes(sha256(prompt.encode("utf-8")).digest()[:8], "little")
+    rng = np.random.default_rng(seed)
     vec = rng.normal(size=width)
     vec[0] += 0.15 * len(prompt)
     return vec

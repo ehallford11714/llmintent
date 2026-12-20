@@ -1,0 +1,67 @@
+name: Native SDK
+on:
+  push:
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "tests/test_native.py"
+      - "tests/native_consumer/**"
+      - "scripts/check_native.py"
+      - ".github/workflows/native.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-target
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Rust checks
+        working-directory: src/llmintent/native
+        run: |
+          rustup default stable
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --all-targets --locked --offline -- -D warnings
+          cargo test --locked --offline
+      - name: C++17 build, test and install
+        run: |
+          cmake -S src/llmintent/native -B sdk-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build sdk-build --config Release
+          ctest --test-dir sdk-build -C Release --output-on-failure
+          cmake --install sdk-build --config Release --prefix native-sdk
+          cmake -E copy LICENSE native-sdk/
+      - name: Install CPU PyTorch
+        if: runner.os != 'macOS'
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
+      - name: Verify installed Python distribution, external CMake consumer and tool bridges
+        run: |
+          python -m pip install . "pytest>=8"
+          python -m pip check
+          python scripts/check_native.py native-sdk
+          python -m llmintent doctor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llmintent-native-${{ matrix.os }}-${{ runner.arch }}
+          path: native-sdk/
+          if-no-files-found: error

@@ -1,0 +1,12 @@
+[package]
+name = "llmintent-native"
+version = "1.19.0-rc.2"
+edition = "2021"
+rust-version = "1.74"
+license = "MIT"
+description = "LLMIntent CPU metrics, residual interventions and Python tool bridge"
+repository = "https://github.com/ehallford11714/llmintent"
+
+[lib]
+name = "llmintent_native"
+crate-type = ["rlib", "cdylib"]

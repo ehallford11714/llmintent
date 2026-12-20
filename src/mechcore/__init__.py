@@ -17,7 +17,7 @@ from mechcore.interventions.ops import (
 )
 from mechcore.model import ArrayModel, Model
 
-__version__ = "0.4.0rc1"
+__version__ = "0.4.0rc2"
 
 __all__ = [
     "Ablate",

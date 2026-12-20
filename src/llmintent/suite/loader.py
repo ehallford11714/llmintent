@@ -95,6 +95,8 @@ def soft_pipeline(
         # pipeline device: -1 cpu, or cuda index
         if resolved == "cpu":
             kwargs.setdefault("device", -1)
+        elif resolved.startswith("mps"):
+            kwargs.setdefault("device", resolved)
         elif resolved.startswith("cuda"):
             idx = 0
             if ":" in resolved:

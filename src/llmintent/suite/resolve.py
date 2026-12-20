@@ -53,10 +53,8 @@ def resolve_model_spec(
         if not fam:
             env_model = os.environ.get(ENV_MODEL)
             if env_model:
-                if ":" in env_model and "/" not in env_model.split(":", 1)[0]:
-                    f, _, s = env_model.partition(":")
-                    return get_model_spec(f, s or "medium")
-                return None
+                # Apply the same Windows drive and URL rules as explicit paths.
+                return resolve_model_spec(model=env_model, use_env=False)
 
     if fam:
         return get_model_spec(fam, sz)
@@ -106,6 +104,12 @@ def resolve_from_env() -> dict[str, str | None]:
 
 
 def resolve_device(device: str | None = None) -> str | None:
-    if device:
-        return device
-    return os.environ.get(ENV_DEVICE)
+    requested = device or os.environ.get(ENV_DEVICE)
+    if requested != "auto":
+        return requested
+    import torch
+
+    if torch.cuda.is_available():
+        return "cuda"
+    mps = getattr(torch.backends, "mps", None)
+    return "mps" if mps is not None and mps.is_available() else "cpu"

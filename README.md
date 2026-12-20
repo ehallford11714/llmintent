@@ -5,7 +5,7 @@
 <h1 align="center">LLMIntent</h1>
 
 <p align="center">
-  <strong>A Python library for looking inside a language model and testing what it is doing</strong><br/>
+  <strong>Look inside language models with Python, Rust and C++</strong><br/>
   Read hidden states · map layers · probe intent · intervene · keep only what survives a control
 </p>
 
@@ -16,6 +16,7 @@
   <a href="#why-it-was-built">Why it was built</a> ·
   <a href="#what-it-can-do">What it can do</a> ·
   <a href="#how-to-start">How to start</a> ·
+  <a href="docs/NATIVE.md">Rust and C++</a> ·
   <a href="#install">Install</a>
 </p>
 
@@ -54,6 +55,17 @@ LLMIntent was built to make those questions operational. The original work start
 The design rule is simple. First measure. Then intervene. Then compare against a control. A correlate is a clue. A causal claim needs the model's behavior to change when that clue is edited, and not change when a matched dummy edit is applied.
 
 ## What it can do
+
+### Work across Windows, Linux and macOS
+
+Version **1.19.0rc2** ships Rust and C++17 source for CPU metrics, logit summaries, activation edits and a bridge to Python tools. The numerical routines work without Python. The full model stack remains in Python. The [native SDK guide](https://github.com/ehallford11714/llmintent/blob/main/docs/NATIVE.md) covers Ubuntu, Debian, WSL, Windows and macOS, with Cargo and CMake examples.
+
+```sh
+python -m pip install "llmintent==1.19.0rc2"
+python -m llmintent doctor
+```
+
+Python installs require no native compiler. For optional native builds, install Rust and run `python -m llmintent.native build --out local-sdk`. The command prints the library path to pass to `llmintent.native.NativeEngine`.
 
 ### Read a prompt and a model
 

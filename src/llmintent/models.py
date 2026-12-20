@@ -86,6 +86,10 @@ def load_model_bundle(
     """
     from llmintent.gguf_weights import try_load_gguf_bundle
 
+    if device == "auto":
+        from llmintent.suite.resolve import resolve_device
+
+        device = resolve_device(device)
     gguf_bundle = try_load_gguf_bundle(model_name, device=device)
     if gguf_bundle is not None:
         return gguf_bundle

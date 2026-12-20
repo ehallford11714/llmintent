@@ -252,7 +252,15 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--text", "--prompt", dest="text", required=True, help="Prompt text")
     run_cmd.add_argument("--max-new-tokens", type=int, default=32)
 
+    sub.add_parser("doctor", help="Report OS, Python, native toolchains and hardware as JSON")
     args = parser.parse_args(argv)
+
+    if args.command == "doctor":
+        from llmintent.hardware import probe_hardware
+        from llmintent.native import doctor
+
+        print(json.dumps({**doctor(), "hardware": probe_hardware().to_dict()}, indent=2))
+        return 0
 
     if args.command in {"workspace", "validate"}:
         return handle_workspace_command(args, parser)

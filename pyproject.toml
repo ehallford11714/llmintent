@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llmintent"
-version = "1.19.0rc1"
+version = "1.19.0rc2"
 description = "LLMIntent suite: Anatomy of any weighted LLM, fly-connectome prior, trajectory, MisAlign Flag, isolates, IV, latent inspect"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -33,6 +33,11 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
   "Operating System :: OS Independent",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Rust",
+  "Programming Language :: C++",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -78,6 +83,7 @@ all = ["llmintent[nlp,embeddings,viz,benchmark,live,models,isolates,latent,dev]"
 
 [project.scripts]
 llmintent = "llmintent.cli:main"
+llmintent-native = "llmintent.native.__main__:main"
 llmintent-mcp = "llmintent.mcp.server:main"
 mechcore-mcp = "mechcore.mcp.server:main"
 
@@ -94,9 +100,14 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+exclude = ["llmintent.native.*"]
 
 [tool.setuptools.package-data]
 llmintent = ["anatomy/data/*.json"]
+"llmintent.native" = [
+  "Cargo.toml", "Cargo.lock", "build.rs", "src/*.rs", "tests/*.rs", "tests/*.cpp",
+  "examples/*.rs", "include/*.h", "include/*.hpp", "CMakeLists.txt", "*.cmake.in",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

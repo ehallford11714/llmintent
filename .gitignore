@@ -16,6 +16,8 @@ env/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+/src/llmintent/native/target/
+/src/llmintent/native/cmake-build-*/
 .coverage
 htmlcov/
 
