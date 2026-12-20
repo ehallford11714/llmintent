@@ -7,6 +7,8 @@ if(NOT TARGET llmintent::native)
         INTERFACE_COMPILE_FEATURES cxx_std_17)
     if(APPLE)
         set_property(TARGET llmintent::native PROPERTY IMPORTED_SONAME "@rpath/@lib_name@")
+        # Apply to every linked consumer, including projects outside this tree.
+        target_link_options(llmintent::native INTERFACE "LINKER:-rpath,${_li_root}/@runtime_dir@")
     elseif(WIN32)
         set_property(TARGET llmintent::native PROPERTY IMPORTED_IMPLIB "${_li_root}/lib/@implib@")
     endif()

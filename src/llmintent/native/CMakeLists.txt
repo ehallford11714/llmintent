@@ -32,6 +32,7 @@ if(APPLE)
     # Cargo creates the dylib after configuration, too late for CMake to
     # inspect its install name and infer a runtime search path on its own.
     set_property(TARGET llmintent::native PROPERTY IMPORTED_SONAME "@rpath/${lib_name}")
+    target_link_options(llmintent::native INTERFACE "LINKER:-rpath,${target_dir}/release")
 endif()
 if(WIN32)
     set_property(TARGET llmintent::native PROPERTY IMPORTED_IMPLIB "${target_dir}/release/${implib}")
@@ -49,9 +50,6 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/llmintentConfig.cmake" DESTINATION li
 if(BUILD_TESTING)
     add_executable(llmintent_smoke tests/smoke.cpp)
     target_link_libraries(llmintent_smoke PRIVATE llmintent::native)
-    if(APPLE)
-        set_property(TARGET llmintent_smoke PROPERTY BUILD_RPATH "${target_dir}/release")
-    endif()
     if(WIN32)
         add_custom_command(TARGET llmintent_smoke POST_BUILD
             COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${library}" "$<TARGET_FILE_DIR:llmintent_smoke>")
