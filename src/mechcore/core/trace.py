@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any, Iterator
+from typing import Any
 
 import numpy as np
 
@@ -28,7 +29,8 @@ class Trace:
             return self.states[key]
         if isinstance(ref, NodeRef):
             for state in self.states.values():
-                if state.ref.matches(ref):
+                # Live exports already have selectors applied and require an exact address.
+                if not state.meta.get("selected") and state.ref.matches(ref):
                     return state
         raise KeyError(f"trace has no state for {key}")
 

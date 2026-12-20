@@ -26,11 +26,15 @@ class State:
     def __post_init__(self) -> None:
         self.value = as_array(self.value)
 
-    def copy(self) -> "State":
+    def copy(self) -> State:
         return State(self.ref, self.value.copy(), kind=self.kind, meta=dict(self.meta))
 
     def select(self) -> np.ndarray:
         arr = self.value
+        # A live backend can select a logical site on its model-specific axes
+        # before export. The remaining dimensions may be batch and width.
+        if self.meta.get("selected") is True:
+            return arr
         if self.ref.token is not None and arr.ndim >= 2:
             arr = arr[..., self.ref.token, :] if arr.ndim >= 3 else arr[self.ref.token]
         if self.ref.index is not None and arr.ndim >= 1:

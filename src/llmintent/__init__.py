@@ -152,6 +152,7 @@ from llmintent.internal_logits import interpret_logit_stack, run_internal_logit_
 from llmintent.autopsy import run_autopsy_suite, study_in_isolation
 from llmintent.shift import run_shift_suite, distribution_impact
 from llmintent.surgery import run_surgery_suite
+from llmintent.lens import lens_from_bundle, paired_patch_experiment
 from mechcore.suite import run_mechcore_suite
 
 __all__ = [
@@ -301,6 +302,8 @@ __all__ = [
     "distribution_impact",
     "run_surgery_suite",
     "run_mechcore_suite",
+    "lens_from_bundle",
+    "paired_patch_experiment",
     "trace_prompt",
     "trajectory",
     "prepare_slm_comparison",
@@ -323,4 +326,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.18.0"
+__version__ = "1.19.0rc1"

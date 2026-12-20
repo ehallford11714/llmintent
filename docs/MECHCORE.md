@@ -4,6 +4,10 @@ MechanisticCore (`mechcore`) is the model-agnostic computational-graph layer und
 
 The graph records computational dependencies. A causal explanation of behavior still needs experimental controls.
 
+## Live TransformerLens execution
+
+Use the [TransformerLens guide](TRANSFORMERLENS.md) for the real-model backend, optional installation, offline demonstration, native caches and controlled interventions. The offline suite below retains its original role as a small regression check.
+
 ## Audit of duplicated LLMIntent code
 
 Before this layer, capture, hooks, patching, and ablation were implemented separately in:

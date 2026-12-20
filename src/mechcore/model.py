@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from mechcore.backends.transformerlens import TransformerLensBackend
 
 import numpy as np
 
@@ -179,14 +182,22 @@ class ArrayModel:
 
 
 class Model:
-    """Public constructor. `from_pretrained` stays local unless a backend is supplied."""
+    """Explicit offline fixtures and live TransformerLens models."""
 
     @staticmethod
     def array(**kwargs: Any) -> ArrayModel:
         return ArrayModel(**kwargs)
 
     @staticmethod
-    def from_pretrained(name: str, **kwargs: Any) -> ArrayModel:
-        # Default path is the offline residual stack. Live HF loading stays in LLMIntent.
-        model = ArrayModel(model_id=name, **{k: v for k, v in kwargs.items() if k in {"n_layers", "width", "vocab", "seed"}})
-        return model
+    def from_pretrained(name: str, **kwargs: Any) -> TransformerLensBackend:
+        """Load a checkpoint through TransformerLens. Loading errors propagate."""
+        from mechcore.backends.transformerlens import TransformerLensBackend
+
+        return TransformerLensBackend.from_pretrained(name, **kwargs)
+
+    @staticmethod
+    def from_transformerlens(model: Any, *, model_id: str | None = None) -> TransformerLensBackend:
+        """Reuse an existing bridge without reloading weights or changing its mode."""
+        from mechcore.backends.transformerlens import TransformerLensBackend
+
+        return TransformerLensBackend(model, model_id=model_id)

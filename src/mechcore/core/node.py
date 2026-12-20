@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
-
+from typing import Any
+from urllib.parse import quote, unquote
 
 COMPONENTS = (
     "embed",
@@ -51,13 +53,27 @@ class NodeRef:
             parts.append(f"E{self.expert}")
         if self.step is not None:
             parts.append(f"S{self.step}")
-        if self.modality:
+        # Older keys appended bare strings for both modality and path. Keep
+        # ordinary hook names unchanged, escaping only ambiguous suffixes.
+        if self.component == "fusion" and self.modality == "vision+text":
             parts.append(self.modality)
-        if self.path:
-            parts.append(self.path)
+        elif self.modality is not None:
+            parts.append("M=" + quote(self.modality, safe=""))
+        if self.path is not None:
+            path = self.path
+            if (
+                path.startswith(("M=", "P="))
+                or re.match(r"[ES]-?\d+(?:/|$)", path)
+                or (
+                    self.component == "fusion"
+                    and path.split("/", 1)[0] == "vision+text"
+                )
+            ):
+                path = "P=" + path
+            parts.append(path)
         return "/".join(parts)
 
-    def matches(self, other: "NodeRef") -> bool:
+    def matches(self, other: NodeRef) -> bool:
         for field_name in (
             "layer",
             "component",
@@ -94,9 +110,9 @@ class NodeRef:
         }
 
     @classmethod
-    def parse(cls, key: str) -> "NodeRef":
+    def parse(cls, key: str) -> NodeRef:
         raw = str(key).strip()
-        if "/" not in raw:
+        if "/" not in raw or not re.match(r"^(?:L(?:\*|-?\d+))?/", raw):
             return cls(path=raw, component="custom")
         parts = raw.split("/")
         layer = None if parts[0] in {"L*", ""} else int(parts[0][1:])
@@ -105,7 +121,24 @@ class NodeRef:
         index = None if len(parts) < 4 or parts[3] == "I*" else int(parts[3][1:])
         tensor = parts[4] if len(parts) > 4 else "output"
         token = None if len(parts) < 6 or parts[5] == "T*" else int(parts[5][1:])
-        extra = {p[0]: p[1:] for p in parts[6:] if p}
+        extra = parts[6:]
+        expert = (
+            int(extra.pop(0)[1:])
+            if extra and re.fullmatch(r"E-?\d+", extra[0])
+            else None
+        )
+        step = (
+            int(extra.pop(0)[1:])
+            if extra and re.fullmatch(r"S-?\d+", extra[0])
+            else None
+        )
+        modality = None
+        if extra and extra[0].startswith("M="):
+            modality = unquote(extra.pop(0)[2:])
+        elif extra and component == "fusion" and extra[0] == "vision+text":
+            # Legacy architecture_graph("multimodal") used /vision+text.
+            modality = extra.pop(0)
+        path = "/".join(extra).removeprefix("P=") if extra else None
         return cls(
             layer=layer,
             component=component,
@@ -113,8 +146,10 @@ class NodeRef:
             index=index,
             tensor=tensor,
             token=token,
-            expert=int(extra["E"]) if "E" in extra else None,
-            step=int(extra["S"]) if "S" in extra else None,
+            expert=expert,
+            step=step,
+            modality=modality,
+            path=path,
         )
 
 

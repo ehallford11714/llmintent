@@ -90,6 +90,12 @@ The design rule is simple. First measure. Then intervene. Then compare against a
 - Attach white-box monitors, tool-call intent probes, and a live tripwire runtime that can abort a generation when a watched signal fires.
 - Drive the same tools from the CLI, Python, dedicated agents, or MCP.
 
+### Use TransformerLens with LLMIntent
+
+Install the optional backend from source with `python -m pip install ".[transformerlens]"`. Run `python -m llmintent.lens_demo` for a local training, checkpoint and patching check. The [TransformerLens guide](docs/TRANSFORMERLENS.md) covers live checkpoints, head and neuron edits, direct paths, gradient attribution and paired controls.
+
+`mechcore.Model.from_pretrained` now loads actual weights. For the small offline fixture use `mechcore.Model.array()`.
+
 ### Share one intervention engine
 
 MechanisticCore (`mechcore`) is the computational-graph layer under the later releases. It identifies addressable nodes, captures traces, applies interventions, and checks PyTorch and TensorFlow hook parity. Surgery, patching, and steering call that engine so experiments address the same sites.

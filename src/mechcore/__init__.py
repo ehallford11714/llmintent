@@ -7,10 +7,17 @@ from mechcore.core.observable import Observable
 from mechcore.core.state import State
 from mechcore.core.trace import Trace
 from mechcore.experiments.experiment import Experiment, ExperimentResult
-from mechcore.interventions.ops import Ablate, EdgePatch, Patch, Project, Resample, Steer
+from mechcore.interventions.ops import (
+    Ablate,
+    EdgePatch,
+    Patch,
+    Project,
+    Resample,
+    Steer,
+)
 from mechcore.model import ArrayModel, Model
 
-__version__ = "0.3.0"
+__version__ = "0.4.0rc1"
 
 __all__ = [
     "Ablate",
