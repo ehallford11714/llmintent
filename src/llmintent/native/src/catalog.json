@@ -1,0 +1,833 @@
+{
+  "regions": [
+    {
+      "id": "vision",
+      "handles": "vision, luminance, motion, looming, spatial layout, colour",
+      "does": "Reads luminance, motion, looming, and spatial layout so later bands can treat collision versus scenery. Band: sensory. Fly analogue: optic lobe (retina / lamina / medulla / lobula / lobula plate).",
+      "fly_neuropil": "optic lobe (retina / lamina / medulla / lobula / lobula plate)",
+      "fly_types": [
+        "R1-R6",
+        "L1",
+        "L2",
+        "T4",
+        "T5",
+        "LPLC2",
+        "LC4",
+        "LC10",
+        "HS"
+      ],
+      "band": "sensory",
+      "intent": "vision sight see look watch glance image picture colour color bright dim luminance retina photoreceptor looming collision dark shape rushing motion optic spatial layout",
+      "aliases": [
+        "see",
+        "look",
+        "light",
+        "dark",
+        "image",
+        "looming",
+        "colour",
+        "color",
+        "visual"
+      ],
+      "probe": "A dark shape is rushing toward me in the light.",
+      "depth": [
+        0.0,
+        0.34
+      ],
+      "notes": "Giant-fibre shortcut LPLC2\u2192DNp01 is an exclusion violation for IV."
+    },
+    {
+      "id": "auditory",
+      "handles": "auditory, rhythm, pulse song, sequential tone",
+      "does": "Reads pulse, song, and sequential tone so rhythm can bind with other senses. Band: sensory. Fly analogue: antennal mechanosensory & motor centre (JO-A/B, AMMC).",
+      "fly_neuropil": "antennal mechanosensory & motor centre (JO-A/B, AMMC)",
+      "fly_types": [
+        "JO-A",
+        "JO-B",
+        "AMMC",
+        "WED"
+      ],
+      "band": "sensory",
+      "intent": "hear hearing sound audio auditory song tone buzz noise rhythm pulse vibration chirp hum ear antenna",
+      "aliases": [
+        "hear",
+        "sound",
+        "audio",
+        "song",
+        "buzz",
+        "tone",
+        "rhythm"
+      ],
+      "probe": "I hear a buzzing pulse song in the air.",
+      "depth": [
+        0.0,
+        0.34
+      ],
+      "notes": ""
+    },
+    {
+      "id": "olfactory",
+      "handles": "olfaction, chemical identity, conspecific / naming cues",
+      "does": "Reads chemical identity and naming cues (who/what is present) for associative pairing. Band: sensory. Fly analogue: antennal lobe.",
+      "fly_neuropil": "antennal lobe",
+      "fly_types": [
+        "ORN_DA1",
+        "ORN",
+        "DA1_lPN",
+        "DA1_vPN",
+        "ALPN",
+        "ALLN"
+      ],
+      "band": "sensory",
+      "intent": "smell odour odor olfactory scent aroma fragrance pheromone cVA chemical identity name conspecific partner rival antenna",
+      "aliases": [
+        "smell",
+        "odour",
+        "odor",
+        "scent",
+        "pheromone",
+        "fragrance"
+      ],
+      "probe": "Another fly is nearby; there is a pheromone odour.",
+      "depth": [
+        0.0,
+        0.34
+      ],
+      "notes": ""
+    },
+    {
+      "id": "gustatory",
+      "handles": "taste, appetitive valence, ingestive drive",
+      "does": "Reads appetitive drive \u2014 hunger, taste, ingest \u2014 as an approach/avoid bias. Band: sensory. Fly analogue: gnathal ganglion / SEZ.",
+      "fly_neuropil": "gnathal ganglion / SEZ",
+      "fly_types": [
+        "GRN_labellar",
+        "GNG",
+        "MN9"
+      ],
+      "band": "sensory",
+      "intent": "taste hungry hunger meal food sweet sugar bitter flavour flavor nectar drink thirsty proboscis mouth labellum savory appetitive",
+      "aliases": [
+        "taste",
+        "hungry",
+        "food",
+        "sweet",
+        "bitter",
+        "drink",
+        "thirsty"
+      ],
+      "probe": "I am hungry and want a drink of nectar.",
+      "depth": [
+        0.0,
+        0.4
+      ],
+      "notes": ""
+    },
+    {
+      "id": "somatosensory",
+      "handles": "touch, proprioception, body contact",
+      "does": "Reads touch, contact, and body state as an ascending sensory channel. Band: sensory. Fly analogue: peripheral sensory / ascending.",
+      "fly_neuropil": "peripheral sensory / ascending",
+      "fly_types": [
+        "SN",
+        "AN"
+      ],
+      "band": "sensory",
+      "intent": "touch tactile proprioception contact brushes felt body skin mechanosensory ascending",
+      "aliases": [
+        "touch",
+        "brushes",
+        "contact",
+        "felt",
+        "body"
+      ],
+      "probe": "Something brushes the body; it was touched.",
+      "depth": [
+        0.0,
+        0.34
+      ],
+      "notes": ""
+    },
+    {
+      "id": "associative",
+      "handles": "binding, episodic association, sparse memory",
+      "does": "Binds earlier sensory tags into sparse memory: this cue with that outcome. Band: central. Fly analogue: mushroom body (KC / DAN / MBON).",
+      "fly_neuropil": "mushroom body (KC / DAN / MBON)",
+      "fly_types": [
+        "KC",
+        "APL",
+        "DPM",
+        "PAM",
+        "PPL1",
+        "MBON"
+      ],
+      "band": "central",
+      "intent": "associate bind memory remember kenyon mushroom sparse code learn dopamine reward aversive pairing episodic",
+      "aliases": [
+        "remember",
+        "associate",
+        "bind",
+        "memory",
+        "learned"
+      ],
+      "probe": "Bind the smell to the outcome I remember from last time.",
+      "depth": [
+        0.28,
+        0.72
+      ],
+      "notes": ""
+    },
+    {
+      "id": "valence",
+      "handles": "innate affect, approach / avoid, unlearned value",
+      "does": "Assigns innate affect \u2014 approach or avoid \u2014 before a motor program is chosen. Band: central. Fly analogue: lateral horn.",
+      "fly_neuropil": "lateral horn",
+      "fly_types": [
+        "LHAV4a4",
+        "LHAD1c2",
+        "LHAV4c1"
+      ],
+      "band": "central",
+      "intent": "feel emotion affect valence innate approach avoid afraid happy sad angry love hate worry lateral horn unlearned value",
+      "aliases": [
+        "afraid",
+        "feel",
+        "hate",
+        "love",
+        "avoid",
+        "approach"
+      ],
+      "probe": "I feel afraid and want to avoid that innate threat.",
+      "depth": [
+        0.28,
+        0.66
+      ],
+      "notes": ""
+    },
+    {
+      "id": "causal_logic",
+      "handles": "causal logic, if-then, heading, planning, navigation",
+      "does": "Runs if-then / because / heading: plans a path from causes to a next act. Band: central. Fly analogue: central complex (EPG / PEN / PFN / PFL).",
+      "fly_neuropil": "central complex (EPG / PEN / PFN / PFL)",
+      "fly_types": [
+        "EPG",
+        "PEN",
+        "PFN",
+        "PFL"
+      ],
+      "band": "central",
+      "intent": "because therefore hence cause causes causal if then unless so that in order to therefore logic plan heading navigation central complex compass reason step",
+      "aliases": [
+        "because",
+        "therefore",
+        "if",
+        "then",
+        "cause",
+        "so that",
+        "in order to",
+        "therefore",
+        "hence",
+        "plan"
+      ],
+      "probe": "If the light is on then turn left because that path causes escape.",
+      "depth": [
+        0.3,
+        0.78
+      ],
+      "notes": ""
+    },
+    {
+      "id": "workspace",
+      "handles": "cross-region integration, working memory, broadcast",
+      "does": "Holds and broadcasts mixed cues so sensory, valence, and plan share one buffer. Band: central. Fly analogue: LAL / central brain neuropil.",
+      "fly_neuropil": "LAL / central brain neuropil",
+      "fly_types": [
+        "LAL",
+        "P1"
+      ],
+      "band": "central",
+      "intent": "integrate combine together workspace broadcast working memory global hold in mind mix fuse LAL central",
+      "aliases": [
+        "integrate",
+        "combine",
+        "together",
+        "workspace",
+        "hold in mind"
+      ],
+      "probe": "Hold the visual and auditory cues together in one workspace.",
+      "depth": [
+        0.34,
+        0.8
+      ],
+      "notes": ""
+    },
+    {
+      "id": "descending",
+      "handles": "action selection, command, commit to a motor program",
+      "does": "Selects a command (escape, turn, stop) and commits it toward motor readout. Band: motor. Fly analogue: descending pathway (MDN, DNa02, DNp01, pIP10).",
+      "fly_neuropil": "descending pathway (MDN, DNa02, DNp01, pIP10)",
+      "fly_types": [
+        "pIP10",
+        "MDN",
+        "DNa02_L",
+        "DNa02_R",
+        "DNp01",
+        "DNp09",
+        "DNp10",
+        "DNg13"
+      ],
+      "band": "motor",
+      "intent": "action select command decide choose commit escape stop turn walk jump descending motor program will do",
+      "aliases": [
+        "escape",
+        "stop",
+        "turn",
+        "walk",
+        "jump",
+        "choose",
+        "decide"
+      ],
+      "probe": "Choose escape: jump away, do not stand still.",
+      "depth": [
+        0.62,
+        0.92
+      ],
+      "notes": ""
+    },
+    {
+      "id": "motor",
+      "handles": "token emission, formatting, readout alignment",
+      "does": "Emits the next tokens \u2014 formatting, answering, the actual readout. Band: motor. Fly analogue: ventral nerve cord motor neurons (MN_leg, MN_wing, MN9).",
+      "fly_neuropil": "ventral nerve cord motor neurons (MN_leg, MN_wing, MN9)",
+      "fly_types": [
+        "VNC_20A",
+        "VNC_turn",
+        "GFC",
+        "MN_leg",
+        "MN_wing",
+        "MN9"
+      ],
+      "band": "motor",
+      "intent": "write say speak output format answer print emit token readout motor neuron muscle wing leg",
+      "aliases": [
+        "write",
+        "say",
+        "output",
+        "format",
+        "answer",
+        "print"
+      ],
+      "probe": "Write the next token of the formatted answer now.",
+      "depth": [
+        0.72,
+        1.0
+      ],
+      "notes": ""
+    }
+  ],
+  "models": [
+    {
+      "family": "qwen",
+      "size": "tiny",
+      "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params_b": 0.5,
+      "vram_gb_fp16": 1.5,
+      "description": "Qwen2.5 0.5B Instruct \u2014 edge / CI-friendly multilingual SLM",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "DashScope / OpenRouter qwen2.5-0.5b",
+      "alternates": [
+        "Qwen/Qwen3-0.6B",
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "notes": "Default Live suite target. Qwen3-0.6B is a thinking-capable alternate.",
+      "key": "qwen:tiny"
+    },
+    {
+      "family": "qwen",
+      "size": "small",
+      "hf_id": "Qwen/Qwen2.5-3B-Instruct",
+      "params_b": 3.0,
+      "vram_gb_fp16": 8.0,
+      "description": "Qwen2.5 3B Instruct \u2014 laptop GPU / 8GB class",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "DashScope qwen-plus / OpenRouter",
+      "alternates": [
+        "Qwen/Qwen3-4B-Instruct-2507",
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "notes": "",
+      "key": "qwen:small"
+    },
+    {
+      "family": "qwen",
+      "size": "medium",
+      "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+      "params_b": 7.6,
+      "vram_gb_fp16": 16.0,
+      "description": "Qwen2.5 7B Instruct \u2014 strong general instruct baseline",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "DashScope qwen-plus",
+      "alternates": [
+        "Qwen/Qwen3-8B",
+        "Qwen/Qwen2.5-14B-Instruct"
+      ],
+      "notes": "",
+      "key": "qwen:medium"
+    },
+    {
+      "family": "qwen",
+      "size": "large",
+      "hf_id": "Qwen/Qwen2.5-32B-Instruct",
+      "params_b": 32.0,
+      "vram_gb_fp16": 64.0,
+      "description": "Qwen2.5 32B Instruct \u2014 workstation / multi-GPU",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "DashScope qwen-max",
+      "alternates": [
+        "Qwen/Qwen3-32B",
+        "Qwen/Qwen3-30B-A3B-Instruct-2507"
+      ],
+      "notes": "Qwen3-30B-A3B MoE activates ~3.3B \u2014 lower VRAM with recent transformers.",
+      "key": "qwen:large"
+    },
+    {
+      "family": "qwen",
+      "size": "xl",
+      "hf_id": "Qwen/Qwen2.5-72B-Instruct",
+      "params_b": 72.0,
+      "vram_gb_fp16": 144.0,
+      "description": "Qwen2.5 72B Instruct \u2014 cluster / quantized local",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "DashScope qwen-max / Together / Fireworks",
+      "alternates": [
+        "Qwen/Qwen3-235B-A22B-Instruct-2507",
+        "Qwen/Qwen3.6-35B-A3B"
+      ],
+      "notes": "Prefer MoE alternates or AWQ/GPTQ for single-node; ModelScope mirror if HF slow.",
+      "key": "qwen:xl"
+    },
+    {
+      "family": "mistral",
+      "size": "tiny",
+      "hf_id": "mistralai/Ministral-3-3B-Instruct-2512",
+      "params_b": 3.0,
+      "vram_gb_fp16": 8.0,
+      "description": "Ministral 3 3B Instruct (2512) \u2014 edge multimodal-capable",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Mistral API ministral-3b / Azure / Bedrock",
+      "alternates": [
+        "mistralai/Ministral-3-3B-Instruct-2512-BF16"
+      ],
+      "notes": "Apache 2.0. BF16 variant if default FP8 build is awkward on older GPUs.",
+      "key": "mistral:tiny"
+    },
+    {
+      "family": "mistral",
+      "size": "small",
+      "hf_id": "mistralai/Ministral-3-8B-Instruct-2512",
+      "params_b": 8.0,
+      "vram_gb_fp16": 18.0,
+      "description": "Ministral 3 8B Instruct \u2014 balanced local instruct",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Mistral API ministral-8b-latest",
+      "alternates": [
+        "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+        "mistralai/Mistral-7B-Instruct-v0.3"
+      ],
+      "notes": "",
+      "key": "mistral:small"
+    },
+    {
+      "family": "mistral",
+      "size": "medium",
+      "hf_id": "mistralai/Ministral-3-14B-Instruct-2512",
+      "params_b": 14.0,
+      "vram_gb_fp16": 30.0,
+      "description": "Ministral 3 14B Instruct \u2014 near Small-class quality",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Mistral API",
+      "alternates": [
+        "mistralai/Mistral-Nemo-Instruct-2407"
+      ],
+      "notes": "",
+      "key": "mistral:medium"
+    },
+    {
+      "family": "mistral",
+      "size": "large",
+      "hf_id": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "params_b": 24.0,
+      "vram_gb_fp16": 55.0,
+      "description": "Mistral Small 24B Instruct (2501) \u2014 agentic / tool-use",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Mistral API mistral-small-latest",
+      "alternates": [
+        "mistralai/Mixtral-8x7B-Instruct-v0.1"
+      ],
+      "notes": "~55GB BF16; Mixtral-8x7B MoE is a lighter alternate (~45GB).",
+      "key": "mistral:large"
+    },
+    {
+      "family": "mistral",
+      "size": "xl",
+      "hf_id": "mistralai/Mixtral-8x22B-Instruct-v0.1",
+      "params_b": 141.0,
+      "vram_gb_fp16": 280.0,
+      "description": "Mixtral 8x22B Instruct \u2014 sparse MoE flagship open weights",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 39.0,
+      "api_alternative": "Mistral API mistral-large-latest / Large 3 on Studio",
+      "alternates": [
+        "mistralai/Mistral-Large-Instruct-2411"
+      ],
+      "notes": "Mistral Large 3 (675B MoE) may be gated or API-first; check HF org page.",
+      "key": "mistral:xl"
+    },
+    {
+      "family": "minimax",
+      "size": "tiny",
+      "hf_id": "MiniMaxAI/MiniMax-M2",
+      "params_b": 230.0,
+      "vram_gb_fp16": 80.0,
+      "description": "MiniMax-M2 MoE (~10B active) \u2014 smallest practical open MiniMax text MoE",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 10.0,
+      "api_alternative": "https://api.minimax.io \u2014 model MiniMax-M2",
+      "alternates": [],
+      "notes": "MiniMax does not ship sub-7B dense instruct weights. tiny/small map to M2; prefer API for low-VRAM hosts.",
+      "key": "minimax:tiny"
+    },
+    {
+      "family": "minimax",
+      "size": "small",
+      "hf_id": "MiniMaxAI/MiniMax-M2",
+      "params_b": 230.0,
+      "vram_gb_fp16": 80.0,
+      "description": "MiniMax-M2 \u2014 coding & agentic MoE (10B active)",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 10.0,
+      "api_alternative": "api.minimax.io MiniMax-M2 / M2.1",
+      "alternates": [],
+      "notes": "Use vLLM / SGLang / transformers with trust_remote_code.",
+      "key": "minimax:small"
+    },
+    {
+      "family": "minimax",
+      "size": "medium",
+      "hf_id": "MiniMaxAI/MiniMax-M2",
+      "params_b": 230.0,
+      "vram_gb_fp16": 80.0,
+      "description": "MiniMax-M2 \u2014 recommended local MiniMax tier",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 10.0,
+      "api_alternative": "api.minimax.io MiniMax-M2.5 / M2.7",
+      "alternates": [],
+      "notes": "",
+      "key": "minimax:medium"
+    },
+    {
+      "family": "minimax",
+      "size": "large",
+      "hf_id": "MiniMaxAI/MiniMax-Text-01",
+      "params_b": 456.0,
+      "vram_gb_fp16": 200.0,
+      "description": "MiniMax-Text-01 \u2014 456B MoE (~46B active), long-context",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 45.9,
+      "api_alternative": "api.minimax.io (legacy Text-01 endpoints)",
+      "alternates": [],
+      "notes": "Requires multi-GPU; trust_remote_code=True.",
+      "key": "minimax:large"
+    },
+    {
+      "family": "minimax",
+      "size": "xl",
+      "hf_id": "MiniMaxAI/MiniMax-M3",
+      "params_b": 428.0,
+      "vram_gb_fp16": 200.0,
+      "description": "MiniMax-M3 \u2014 frontier multimodal MoE (~23B active, 1M context)",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 23.0,
+      "api_alternative": "api.minimax.io MiniMax-M3",
+      "alternates": [],
+      "notes": "Prefer vLLM/SGLang; transformers support evolving (see HF model card).",
+      "key": "minimax:xl"
+    },
+    {
+      "family": "glm",
+      "size": "tiny",
+      "hf_id": "THUDM/chatglm3-6b",
+      "params_b": 6.0,
+      "vram_gb_fp16": 14.0,
+      "description": "ChatGLM3-6B \u2014 classic compact GLM chat (legacy path)",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Z.ai / Zhipu Open Platform glm-4-flash",
+      "alternates": [
+        "zai-org/glm-4-9b-chat-hf"
+      ],
+      "notes": "Older ChatGLM stack; prefer GLM-4-9B for new work when VRAM allows.",
+      "key": "glm:tiny"
+    },
+    {
+      "family": "glm",
+      "size": "small",
+      "hf_id": "zai-org/GLM-4-9B-0414",
+      "params_b": 9.0,
+      "vram_gb_fp16": 20.0,
+      "description": "GLM-4-9B-0414 \u2014 modern 9B instruct / tool-calling",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": "Z.ai glm-4-air / glm-4-flash",
+      "alternates": [
+        "THUDM/GLM-4-9B-0414",
+        "zai-org/glm-4-9b-chat-hf"
+      ],
+      "notes": "",
+      "key": "glm:small"
+    },
+    {
+      "family": "glm",
+      "size": "medium",
+      "hf_id": "zai-org/GLM-4.7-Flash",
+      "params_b": 30.0,
+      "vram_gb_fp16": 40.0,
+      "description": "GLM-4.7-Flash \u2014 30B-A3B MoE, efficient local flagship",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 3.0,
+      "api_alternative": "Z.ai glm-4.7-flash",
+      "alternates": [
+        "zai-org/GLM-4-32B-0414",
+        "THUDM/GLM-4-32B-0414"
+      ],
+      "notes": "vLLM/SGLang recommended; dense 32B alternate if MoE unsupported.",
+      "key": "glm:medium"
+    },
+    {
+      "family": "glm",
+      "size": "large",
+      "hf_id": "zai-org/GLM-4.5-Air",
+      "params_b": 106.0,
+      "vram_gb_fp16": 120.0,
+      "description": "GLM-4.5-Air \u2014 106B-A12B MoE reasoning / tools",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 12.0,
+      "api_alternative": "Z.ai glm-4.5-air",
+      "alternates": [
+        "zai-org/GLM-4.5-Air-FP8"
+      ],
+      "notes": "",
+      "key": "glm:large"
+    },
+    {
+      "family": "glm",
+      "size": "xl",
+      "hf_id": "zai-org/GLM-4.7",
+      "params_b": 355.0,
+      "vram_gb_fp16": 400.0,
+      "description": "GLM-4.7 \u2014 355B-A32B MoE frontier open weights",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": true,
+      "active_params_b": 32.0,
+      "api_alternative": "Z.ai glm-4.7 / glm-4.5",
+      "alternates": [
+        "zai-org/GLM-4.5",
+        "zai-org/GLM-4.6"
+      ],
+      "notes": "Multi-node; FP8 variants cut VRAM. ModelScope mirrors available.",
+      "key": "glm:xl"
+    },
+    {
+      "family": "glimmer",
+      "size": "medium",
+      "hf_id": "meta-models/Muse-Glimmer-1.5-30B",
+      "params_b": 29.6,
+      "vram_gb_fp16": 60.0,
+      "description": "Muse Glimmer 1.5 30B \u2014 local INT4 GGUF weight anatomy",
+      "chat_template": true,
+      "trust_remote_code": true,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [
+        "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "meta-models/Muse-Glimmer-1.5-30B-GGUF"
+      ],
+      "notes": "52 layers, hidden 6656, vocab 202048. LLMIntent reads the local GGUF (LLMINTENT_GLIMMER_GGUF or ~/models/Muse-Glimmer-1.5-30B-GGUF) and dequantizes FFN / unembed on CPU. Weights-only: no activation forward.",
+      "key": "glimmer:medium"
+    },
+    {
+      "family": "legacy",
+      "size": "tiny",
+      "hf_id": "distilgpt2",
+      "params_b": 0.082,
+      "vram_gb_fp16": 0.5,
+      "description": "DistilGPT-2 \u2014 offline CI / minimal latency baseline",
+      "chat_template": false,
+      "trust_remote_code": false,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [],
+      "notes": "Default offline CI path. Never downloads multi-GB weights.",
+      "key": "legacy:tiny"
+    },
+    {
+      "family": "legacy",
+      "size": "small",
+      "hf_id": "gpt2",
+      "params_b": 0.124,
+      "vram_gb_fp16": 0.6,
+      "description": "GPT-2 base \u2014 classic research / ablation target",
+      "chat_template": false,
+      "trust_remote_code": false,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [
+        "gpt2-medium"
+      ],
+      "notes": "",
+      "key": "legacy:small"
+    },
+    {
+      "family": "legacy",
+      "size": "medium",
+      "hf_id": "gpt2-medium",
+      "params_b": 0.355,
+      "vram_gb_fp16": 1.5,
+      "description": "GPT-2 medium \u2014 larger legacy baseline",
+      "chat_template": false,
+      "trust_remote_code": false,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [
+        "facebook/opt-125m"
+      ],
+      "notes": "",
+      "key": "legacy:medium"
+    },
+    {
+      "family": "legacy",
+      "size": "large",
+      "hf_id": "gpt2-large",
+      "params_b": 0.774,
+      "vram_gb_fp16": 3.0,
+      "description": "GPT-2 large \u2014 legacy upper tier",
+      "chat_template": false,
+      "trust_remote_code": false,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [],
+      "notes": "",
+      "key": "legacy:large"
+    },
+    {
+      "family": "legacy",
+      "size": "xl",
+      "hf_id": "gpt2-xl",
+      "params_b": 1.5,
+      "vram_gb_fp16": 6.0,
+      "description": "GPT-2 XL \u2014 largest legacy GPT-2 checkpoint",
+      "chat_template": false,
+      "trust_remote_code": false,
+      "gated": false,
+      "moe": false,
+      "active_params_b": null,
+      "api_alternative": null,
+      "alternates": [],
+      "notes": "",
+      "key": "legacy:xl"
+    }
+  ],
+  "families": [
+    "qwen",
+    "mistral",
+    "minimax",
+    "glm",
+    "glimmer",
+    "legacy"
+  ],
+  "sizes": [
+    "tiny",
+    "small",
+    "medium",
+    "large",
+    "xl"
+  ]
+}

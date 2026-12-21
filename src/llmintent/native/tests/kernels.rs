@@ -38,5 +38,5 @@ fn invalid_inputs() {
     assert_eq!(patch(&[0.], None, &[1]), Err(Error::Index));
     assert_eq!(patch(&[0.], Some(&[1., 1.]), &[]), Err(Error::Shape));
     assert_eq!(readout(&[1., 2.], &[1.]), Err(Error::Shape));
-    assert!(call_tool("python", "invalid name", "{}").is_err());
+    assert!(call_tool("invalid name", "{}").is_err());
 }

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llmintent"
-version = "1.19.0rc2"
+version = "1.19.0rc3"
 description = "LLMIntent suite: Anatomy of any weighted LLM, fly-connectome prior, trajectory, MisAlign Flag, isolates, IV, latent inspect"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -105,7 +105,7 @@ exclude = ["llmintent.native.*"]
 [tool.setuptools.package-data]
 llmintent = ["anatomy/data/*.json"]
 "llmintent.native" = [
-  "Cargo.toml", "Cargo.lock", "build.rs", "src/*.rs", "tests/*.rs", "tests/*.cpp",
+  "Cargo.toml", "Cargo.lock", "build.rs", "src/*.rs", "src/*.json", "tests/*.rs", "tests/*.cpp",
   "examples/*.rs", "include/*.h", "include/*.hpp", "CMakeLists.txt", "*.cmake.in",
 ]
 

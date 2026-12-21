@@ -63,14 +63,14 @@ def _check(status):
 
 
 def build(output: str | Path) -> Path:
-    """Compile the bundled crate offline, with all build files under output."""
+    """Compile the locked crate. Cargo may fetch dependencies on the first build."""
     cargo = shutil.which("cargo")
     if not cargo:
         raise RuntimeError("Install Rust with Cargo and a native linker to build the optional library")
     target = Path(output).expanduser().resolve()
     subprocess.run(
         [cargo, "build", "--manifest-path", str(SOURCE / "Cargo.toml"), "--lib",
-         "--release", "--offline", "--locked", "--target-dir", str(target)],
+         "--release", "--locked", "--target-dir", str(target)],
         cwd=SOURCE, check=True,
     )
     return (target / "release" / LIBRARY).resolve(strict=True)

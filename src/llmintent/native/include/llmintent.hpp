@@ -75,14 +75,46 @@ inline Row ablate(const Row& x, const Indices& ids) {
     detail::check(li_patch(detail::span(x), nullptr, ids.data(), ids.size(), out.data(), out.size()));
     return out;
 }
-inline std::string call_tool(const std::string& python, const std::string& name,
-                             const std::string& arguments = "{}") {
-    for (const auto* s : {&python, &name, &arguments})
-        if (s->find('\0') != std::string::npos) throw std::invalid_argument("embedded NUL");
-    char* raw = nullptr;
-    const auto rc = li_call_tool(python.c_str(), name.c_str(), arguments.c_str(), &raw);
-    std::unique_ptr<char, decltype(&li_string_free)> text(raw, li_string_free);
-    if (rc != LI_OK) throw std::runtime_error(raw ? raw : "LLMIntent tool call failed");
-    return std::string(text.get());
+namespace detail {
+inline const char* checked(const std::string& s) {
+    if (s.find('\0') != std::string::npos) throw std::invalid_argument("embedded NUL");
+    return s.c_str();
 }
+inline std::string response(int32_t rc, char* raw) {
+    std::unique_ptr<char, decltype(&li_string_free)> text(raw, li_string_free);
+    if (rc != LI_OK) throw std::runtime_error(raw ? raw : "LLMIntent call failed");
+    return raw ? raw : "";
+}
+} // namespace detail
+inline std::string call_tool(const std::string& name, const std::string& arguments = "{}") {
+    char* raw = nullptr;
+    const auto rc = li_native_tool(detail::checked(name), detail::checked(arguments), &raw);
+    return detail::response(rc, raw);
+}
+
+class Model {
+    std::unique_ptr<li_model, decltype(&li_model_free)> handle_{nullptr, li_model_free};
+public:
+    explicit Model(const std::string& directory, const std::string& device = "cpu") {
+        li_model* model = nullptr;
+        char* error = nullptr;
+        const auto rc = li_model_open(detail::checked(directory), detail::checked(device), &model, &error);
+        handle_.reset(model);
+        detail::response(rc, error);
+    }
+    std::string run(const std::string& request) const {
+        char* out = nullptr;
+        const auto rc = li_model_run(handle_.get(), detail::checked(request), &out);
+        return detail::response(rc, out);
+    }
+    std::string info() const { return run(R"({"op":"info"})"); }
+    std::string generate(const std::vector<uint32_t>& prompt, std::size_t count) const {
+        std::string s = "{\"token_ids\":[";
+        for (auto id : prompt) {
+            if (s.back() != '[') s += ',';
+            s += std::to_string(id);
+        }
+        return run(s + "],\"max_new_tokens\":" + std::to_string(count) + "}");
+    }
+};
 } // namespace llmintent

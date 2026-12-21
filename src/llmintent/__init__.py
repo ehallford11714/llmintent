@@ -326,4 +326,4 @@ def __getattr__(name: str):
     raise AttributeError(f"module 'llmintent' has no attribute {name!r}")
 
 
-__version__ = "1.19.0rc2"
+__version__ = "1.19.0rc3"

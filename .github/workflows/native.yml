@@ -7,6 +7,7 @@ on:
       - "tests/test_native.py"
       - "tests/native_consumer/**"
       - "scripts/check_native.py"
+      - "scripts/check_native_models.py"
       - ".github/workflows/native.yml"
   pull_request:
   workflow_dispatch:
@@ -21,13 +22,13 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       HF_HUB_OFFLINE: "1"
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
       PYTHONUTF8: "1"
-      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-target
+      CARGO_TARGET_DIR: ${{ github.workspace }}/sdk-build/cargo
     steps:
       - uses: actions/checkout@v6
         with:
@@ -42,24 +43,30 @@ jobs:
           rustup default stable
           rustup component add rustfmt clippy
           cargo fmt --check
-          cargo clippy --all-targets --locked --offline -- -D warnings
-          cargo test --locked --offline
+          cargo fetch --locked
+          cargo clippy --release --all-targets --locked --offline -- -D warnings
+          cargo test --release --locked --offline
+          cargo run --release --locked --offline --example fixture -- test-checkpoint
       - name: C++17 build, test and install
         run: |
           cmake -S src/llmintent/native -B sdk-build -DCMAKE_BUILD_TYPE=Release
           cmake --build sdk-build --config Release
           ctest --test-dir sdk-build -C Release --output-on-failure
+          cmake -E env "LLMINTENT_TEST_MODEL=${{ github.workspace }}/src/llmintent/native/test-checkpoint" ctest --test-dir sdk-build -C Release --output-on-failure
           cmake --install sdk-build --config Release --prefix native-sdk
           cmake -E copy LICENSE native-sdk/
       - name: Install CPU PyTorch
         if: runner.os != 'macOS'
         run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6"
-      - name: Verify installed Python distribution, external CMake consumer and tool bridges
+      - name: Verify Python distribution and standalone native consumers
         run: |
           python -m pip install . "pytest>=8"
           python -m pip check
           python scripts/check_native.py native-sdk
           python -m llmintent doctor
+      - name: Compare four sharded model families with Transformers
+        if: matrix.os == 'ubuntu-24.04'
+        run: python scripts/check_native_models.py native-sdk/bin/llmintent-engine
       - uses: actions/upload-artifact@v4
         with:
           name: llmintent-native-${{ matrix.os }}-${{ runner.arch }}

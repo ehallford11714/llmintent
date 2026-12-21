@@ -1,5 +1,6 @@
 #include <llmintent.hpp>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 
@@ -28,10 +29,19 @@ int main(int argc, char** argv) {
     try { entropy({1.2, -.2}); return 3; } catch (const std::domain_error&) {}
     try { summarize_logits({std::numeric_limits<double>::infinity()}); return 4; }
     catch (const std::domain_error&) {}
-    if (argc > 1) {
-        auto result = call_tool(argv[1], "li_compile", R"({"text":"I hear a song \u266b"})");
-        check(result.find("auditory") != std::string::npos);
-        std::cout << "Python bridge passed\n";
+    auto result = call_tool("li_compile", R"({"text":"I hear a song \u266b"})");
+    check(result.find("auditory") != std::string::npos);
+    try { Model missing("no-such-model"); return 5; } catch (const std::runtime_error&) {}
+    try { call_tool("li_unknown"); return 6; } catch (const std::runtime_error&) {}
+    const char* path = argc > 1 ? argv[1] : std::getenv("LLMINTENT_TEST_MODEL");
+    if (path) {
+        Model model(path, argc > 2 ? argv[2] : "cpu");
+        std::cout << model.info() << "\n";
+        check(model.generate({1,2}, 2).find("generated_ids") != std::string::npos);
+        try { model.run("{"); return 7; } catch (const std::runtime_error&) {}
+        const auto test = model.run(R"({"token_ids":[1,2],"edits":[{"op":"ablate","at":{"layer":0,"site":"z","head":0}}]})");
+        check(test.find("\"edits_applied\":1") != std::string::npos);
+        std::cout << model.info() << "\n";
     }
     std::cout << "C++17 checks passed\n";
 }

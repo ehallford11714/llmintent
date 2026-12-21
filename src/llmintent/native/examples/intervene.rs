@@ -6,8 +6,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for row in [&state[..], &edited[..]] {
         println!("{:?}", summarize_logits(&readout(row, &weights)?)?);
     }
-    if let Some(python) = std::env::args_os().nth(1) {
-        let result = call_tool(python, "li_compile", r#"{"text":"I hear a song \u266b"}"#)?;
+    {
+        let result = call_tool("li_compile", r#"{"text":"I hear a song \u266b"}"#)?;
         assert!(result.contains("auditory"));
         println!("{}", result);
     }

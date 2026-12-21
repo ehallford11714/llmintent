@@ -2,9 +2,15 @@
 //! Metrics use natural logs. No Python interpreter is loaded by these kernels.
 #![deny(unsafe_op_in_unsafe_fn)]
 
+mod analysis;
+mod compute;
+mod model;
+mod weights;
+pub use compute::{devices, Compute};
+pub use model::{Edit, Model, Request, Site};
 mod ffi;
 mod tools;
-pub use tools::call_tool;
+pub use tools::{call_tool, compile_regions};
 
 /// Numerical errors are reported before modifying a caller's activation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -152,7 +158,7 @@ pub fn summarize_logits(logits: &[f64]) -> Result<LogitSummary, Error> {
 /// Apply a row-major [vocabulary, hidden] output projection without a bias.
 pub fn readout(state: &[f64], weights: &[f64]) -> Result<Vec<f64>, Error> {
     row(state)?;
-    if weights.is_empty() || weights.len() % state.len() != 0 {
+    if weights.is_empty() || !weights.len().is_multiple_of(state.len()) {
         return Err(Error::Shape);
     }
     weights

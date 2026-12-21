@@ -1,12 +1,32 @@
 [package]
 name = "llmintent-native"
-version = "1.19.0-rc.2"
+version = "1.19.0-rc.3"
 edition = "2021"
-rust-version = "1.74"
+rust-version = "1.88"
 license = "MIT"
-description = "LLMIntent CPU metrics, residual interventions and Python tool bridge"
+description = "LLMIntent CPU and OpenCL transformer inference, inspection and interventions"
 repository = "https://github.com/ehallford11714/llmintent"
 
 [lib]
 name = "llmintent_native"
 crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "llmintent-engine"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+half = "2"
+matrixmultiply = "0.3"
+opencl3 = "0.12"
+regex = "1"
+safetensors = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+
+[profile.release]
+opt-level = 2
+codegen-units = 32
+strip = "debuginfo"

@@ -14,7 +14,7 @@ pub struct Span {
 
 fn valid<T>(p: *const T, n: usize) -> bool {
     !p.is_null()
-        && p as usize % mem::align_of::<T>() == 0
+        && (p as usize).is_multiple_of(mem::align_of::<T>())
         && n <= isize::MAX as usize / mem::size_of::<T>()
 }
 
@@ -34,8 +34,8 @@ impl Span {
         unsafe { view(self.data, self.len) }
     }
 }
-fn status(f: impl FnOnce() -> Result<(), Error> + std::panic::UnwindSafe) -> i32 {
-    match std::panic::catch_unwind(f) {
+fn status(f: impl FnOnce() -> Result<(), Error>) -> i32 {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
         Ok(Ok(())) => 0,
         Ok(Err(e)) => e as i32,
         Err(_) => 7,
@@ -121,7 +121,7 @@ pub unsafe extern "C" fn li_patch(
 
 #[no_mangle]
 pub unsafe extern "C" fn li_call_tool(
-    python: *const c_char,
+    _reserved: *const c_char,
     name: *const c_char,
     args: *const c_char,
     out: *mut *mut c_char,
@@ -134,7 +134,7 @@ pub unsafe extern "C" fn li_call_tool(
             }
             CStr::from_ptr(p).to_str().map_err(|_| Error::Bridge)
         };
-        let (text, result) = match call_tool(string(python)?, string(name)?, string(args)?) {
+        let (text, result) = match call_tool(string(name)?, string(args)?) {
             Ok(s) => (s, Ok(())),
             Err(e) => (e.to_string(), Err(Error::Bridge)),
         };
@@ -142,6 +142,82 @@ pub unsafe extern "C" fn li_call_tool(
         out.write(s.into_raw());
         result
     })
+}
+#[no_mangle]
+pub unsafe extern "C" fn li_native_tool(
+    name: *const c_char,
+    args: *const c_char,
+    out: *mut *mut c_char,
+) -> i32 {
+    unsafe { li_call_tool(ptr::null(), name, args, out) }
+}
+type Handle = std::sync::Mutex<Model>;
+
+// Map all UTF-8, JSON, checkpoint and execution errors to an owned diagnostic.
+unsafe fn respond(
+    out: *mut *mut c_char,
+    f: impl FnOnce() -> anyhow::Result<Option<String>>,
+) -> i32 {
+    status(|| unsafe {
+        emit(out, ptr::null_mut())?;
+        let (s, result) = match f() {
+            Ok(None) => return Ok(()),
+            Ok(Some(s)) => (s, Ok(())),
+            Err(e) => (format!("{e:#}"), Err(Error::Bridge)),
+        };
+        out.write(CString::new(s).map_err(|_| Error::Bridge)?.into_raw());
+        result
+    })
+}
+#[no_mangle]
+pub unsafe extern "C" fn li_model_open(
+    path: *const c_char,
+    device: *const c_char,
+    model: *mut *mut Handle,
+    error: *mut *mut c_char,
+) -> i32 {
+    if path.is_null() || device.is_null() || !valid(model, 1) {
+        return Error::Pointer as i32;
+    }
+    unsafe {
+        model.write(ptr::null_mut());
+        respond(error, || {
+            let m = Model::load(
+                CStr::from_ptr(path).to_str()?,
+                CStr::from_ptr(device).to_str()?,
+            )?;
+            model.write(Box::into_raw(Box::new(Handle::new(m))));
+            Ok(None)
+        })
+    }
+}
+#[no_mangle]
+pub unsafe extern "C" fn li_model_run(
+    model: *const Handle,
+    request: *const c_char,
+    out: *mut *mut c_char,
+) -> i32 {
+    if !valid(model, 1) || request.is_null() {
+        return Error::Pointer as i32;
+    }
+    unsafe {
+        respond(out, || {
+            let value = serde_json::from_slice(CStr::from_ptr(request).to_bytes())?;
+            let guard = (*model)
+                .lock()
+                .map_err(|_| anyhow::anyhow!("model unavailable after panic"))?;
+            Ok(Some(guard.execute(value)?.to_string()))
+        })
+    }
+}
+#[no_mangle]
+pub unsafe extern "C" fn li_model_free(model: *mut Handle) {
+    if !model.is_null() {
+        status(|| {
+            drop(unsafe { Box::from_raw(model) });
+            Ok(())
+        });
+    }
 }
 #[no_mangle]
 pub unsafe extern "C" fn li_string_free(p: *mut c_char) {

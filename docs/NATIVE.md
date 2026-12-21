@@ -1,146 +1,154 @@
-# Native SDK and operating systems
+# Native LLMIntent 1.19.0rc3
 
-LLMIntent 1.19.0rc2 includes a Rust crate, C ABI 1, C++17 headers, a CMake package and optional NumPy bindings. They all use the same CPU kernels. A separate tool bridge lets Rust and C++ call Python features such as prompt compilation, trajectory analysis and model inspection.
+Rust applications, C++17 applications and the `llmintent-engine` executable run locally without Python, PyTorch, a service or a model download. C++ links to the Rust shared library through a C ABI. All three interfaces use the same decoder, tokenizer and intervention logic.
 
-## Choose an installation
+## Build or install
 
-| Use case | Requirements |
+Prebuilt SDKs are available as **Native SDK** workflow artifacts on [GitHub Actions](https://github.com/ehallford11714/llmintent/actions/workflows/native.yml). Select the run for your commit. Artifacts include the executable, C and C++ headers, shared library, CMake package and Windows import library where applicable. After extracting a ZIP on Unix, run `chmod +x bin/llmintent-engine` if needed. Use the matching architecture.
+
+| Target | Build environment |
 | --- | --- |
-| Existing Python analysis | Python 3.10+ and the usual llmintent dependencies |
-| Rust numerical analysis | Stable Rust with Cargo and a system linker. The crate has no third-party dependencies. |
-| C++ numerical analysis | C++17 with a matching SDK build, or Cargo and CMake 3.20+ to build it |
-| Python calling the native kernels | A matching library built locally or obtained from a trusted SDK build |
-| Rust or C++ calling Python tools | An interpreter with this version of llmintent installed |
+| Linux x86-64 and ARM64 | Ubuntu 24.04 in CI. On Debian, Ubuntu or WSL install build-essential, cmake and a current stable Rust toolchain. Build locally on older glibc systems. |
+| Windows x64 | Rust MSVC, Visual Studio C++ Build Tools with Windows SDK, CMake 3.20+ |
+| macOS ARM64 | Rust, Xcode command line tools and CMake. GPU availability depends on the OpenCL driver. |
 
-The wheel and source distribution contain the SDK **source**. A normal Python install does not compile or load native code. The [Native SDK workflow](https://github.com/ehallford11714/llmintent/actions/workflows/native.yml) provides downloadable built SDKs for successful jobs. Use matching OS, CPU architecture, C runtime and compiler targets. Linux binaries depend on a compatible glibc. Rebuild on the target machine if in doubt.
+Other OS and CPU combinations require local testing. For source builds use current stable Rust (crate MSRV 1.88) and a system linker. The first build may fetch the locked dependency set from crates.io. Run `cargo fetch --locked` in the crate directory before building offline. Set `CARGO_NET_OFFLINE=true` for a cached build.
 
-| System | Build and runtime notes |
-| --- | --- |
-| Ubuntu and Debian Linux | Install GCC or Clang with the system linker, CMake and stable Rust. Ubuntu CI covers x86-64 and ARM64. |
-| Windows x64 | Install Visual Studio C++ Build Tools with the Windows SDK, CMake and Rust for MSVC. Run builds from a Developer PowerShell. Keep the DLL beside the application or on its PATH. |
-| macOS | Use Xcode Command Line Tools, CMake and stable Rust. Match Rust and CMake architectures. For deployment, include the dylib on the executable's runtime search path. |
-| WSL 2 | Build or install the Linux SDK inside the distribution. Windows DLLs are for Windows processes. |
-| Other hosts | The Rust kernels use the standard library. Other distributions, BSD, musl, mobile systems and cross-compilation are outside the tested matrix. PyTorch availability is a separate requirement for Python. |
-
-The workflow uses CPU execution. It does not verify GPU kernels, distributed execution or large pretrained weights.
-
-## Try Python
+From the repository root, build the executable and Rust library with Cargo.
 
 ```sh
-python -m pip install "llmintent==1.19.0rc2"
-python -m llmintent doctor
-python -m llmintent.native build --out ./local-sdk
+cd src/llmintent/native
+cargo build --release --locked
+cargo test --release --locked
+cargo run --release --locked --example intervene
+target/release/llmintent-engine devices
 ```
 
-The build command uses Cargo offline, writes to the specified directory and prints the shared library path. Use that path in `NativeEngine(path)` or set `LLMINTENT_NATIVE_LIB` to a trusted absolute path. In a Python session the same build and a controlled edit look like this.
-
-```python
-import numpy as np
-from llmintent.native import NativeEngine, build
-
-engine = NativeEngine(build("local-sdk"))
-state = np.array([1., 2.])
-weights = np.eye(2)
-edited = engine.patch(state, [4., 5.], [0])
-for row in (state, edited):
-    print(engine.summarize_logits(engine.readout(row, weights)))
-```
-
-The top index changes from 1 to 0. For a real trace pass one captured residual vector and a compatible output matrix. Apply any required final normalization separately. These CPU calls use real float64 arrays and return new arrays. They do not preserve autograd or tensor device placement. Keep using the Torch backend for gradient experiments.
-
-The `doctor` command reports the OS, Linux distribution, WSL status, Python interpreter, CPU architecture, hardware and compiler paths. Compiler discovery checks PATH only. For model loading, `--device auto` selects CUDA, then Apple Metal where PyTorch exposes MPS, then CPU. An explicit `--device cpu` overrides the environment. Some models require a particular backend or dtype.
-
-## Try Rust
-
-From the repository root run the standalone example. The optional trailing argument is a trusted Python interpreter. Without it the example stays entirely native.
+To install the C++ SDK and executable, run these commands from the repository root.
 
 ```sh
-cargo run --locked --offline --manifest-path src/llmintent/native/Cargo.toml --example intervene
-cargo run --locked --offline --manifest-path src/llmintent/native/Cargo.toml --example intervene -- python
+cmake -S src/llmintent/native -B sdk-build -DCMAKE_BUILD_TYPE=Release
+cmake --build sdk-build --config Release
+ctest --test-dir sdk-build -C Release --output-on-failure
+cmake --install sdk-build --config Release --prefix native-sdk
 ```
 
-For a separate Cargo project, add a path dependency pointing to the checkout or the `source` directory printed by `python -m llmintent.native doctor`.
+## Run a checkpoint
 
-```toml
-[dependencies]
-llmintent-native = { path = "../llmintent/src/llmintent/native" }
+Use a local directory containing `config.json`, `model.safetensors` or `model.safetensors.index.json` and its shards, plus `tokenizer.json` for text. Use UTF-8 paths. Weights can be F32, F16 or BF16. The engine expands weights to F32, which can require several times the checkpoint size in host memory during loading. No weights are bundled.
+
+Supported layouts are GPT-2 with learned positions and gelu_new, and dense Llama, Qwen2 (including compatible Qwen2.5) and Qwen3 with SiLU, full attention and standard unscaled RoPE. The latter support grouped query attention and Qwen3 Q/K normalization. Quantized weights, GGUF, mixture-of-experts, sliding attention, scaled RoPE and arbitrary model code are outside this release. The model catalogue includes entries for other LLMIntent backends. A catalogue entry alone does not indicate native compatibility.
+
+```sh
+echo '{"text":"The capital of France is","max_new_tokens":4}' | llmintent-engine run /models/gpt2 cpu
+echo '{"text":"I hear a song"}' | llmintent-engine call li_compile
 ```
+
+In PowerShell, run the executable directly from an extracted SDK.
+
+```powershell
+.\bin\llmintent-engine.exe devices
+'{"text":"The capital of France is","max_new_tokens":4,"repetition_penalty":1.1}' | .\bin\llmintent-engine.exe run C:\models\qwen gpu:0
+```
+
+Send one JSON object per line to `run`. The process reuses the weights and starts each request with an empty KV cache. Input text is encoded as given without automatically adding BOS or a chat template. Pass explicit token IDs for exact prompt formatting. Invalid requests produce a diagnostic and nonzero CLI exit. Library calls report errors and allow subsequent requests.
+
+### Device selection
+
+* `cpu` is the default. No GPU or OpenCL runtime is needed.
+* `gpu` selects the first OpenCL GPU. Use `gpu:N` to select a device listed by `devices`. Install the vendor's OpenCL runtime and driver. Explicit GPU requests fail when the requested device or allocation is unavailable.
+* `auto` tries the first GPU and reports the reason for a fallback to CPU if initialization fails. A later allocation failure is returned to the caller.
+
+GPU mode keeps projection weights in device memory. OpenCL runs attention projections, MLP projections and the vocabulary readout. Embedding lookup, normalization, attention softmax and mixing, cache management and interventions run on the CPU. Each projection transfers inputs and outputs. On short prompts and systems with high driver overhead, CPU can be faster. Inspect `model.compute` for the backend, GPU name, cumulative kernel dispatch count and fallback reason.
+
+## Rust
+
+Add `llmintent-native = { path = "../llmintent/src/llmintent/native" }` under your project's Cargo dependencies. Adjust the path to the crate.
 
 ```rust
-use llmintent_native::{patch, readout, summarize_logits};
+use llmintent_native::{Model, Request, Site};
 
-fn main() -> Result<(), llmintent_native::Error> {
-    let edited = patch(&[1., 2.], Some(&[4., 5.]), &[0])?;
-    let logits = readout(&edited, &[1., 0., 0., 1.])?;
-    assert_eq!(summarize_logits(&logits)?.top_index, 0);
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let model = Model::load("/models/gpt2", "auto")?;
+    let mut request = Request::prompt("The capital of France is");
+    request.max_new_tokens = 4;
+    request.capture.push(Site::last(0, "resid_post"));
+    println!("{}", model.run(&request)?);
     Ok(())
 }
 ```
 
-## Try C++17
+Use `Model::execute` with a serde_json value for the same operations as the CLI. Typed APIs include `encode`, `decode`, `run`, `experiment`, `graph` and `scan`. Use `Compute::new("gpu")?.readout(&state, &weights)?` for a standalone F32 output projection. The original F64 numerical functions continue to run on CPU.
 
-From the repository root build and install the SDK to a local prefix. The same commands work in PowerShell, macOS Terminal and Linux shells.
+## C++17
 
-```sh
-cmake -S src/llmintent/native -B build/native -DCMAKE_BUILD_TYPE=Release
-cmake --build build/native --config Release
-ctest --test-dir build/native -C Release --output-on-failure
-cmake --install build/native --config Release --prefix sdk
-```
-
-Point your project's `CMAKE_PREFIX_PATH` at the absolute SDK directory at configuration time. With the prebuilt artifact, use the extracted directory containing `include` and `lib`.
+Configure your project with `-DCMAKE_PREFIX_PATH=/absolute/path/to/native-sdk`. Use the installed CMake target. On Windows place the DLL beside the executable or add the SDK bin directory to PATH.
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-project(example LANGUAGES CXX)
+project(inspect LANGUAGES CXX)
 find_package(llmintent CONFIG REQUIRED)
-add_executable(example main.cpp)
-target_link_libraries(example PRIVATE llmintent::native)
-if(WIN32)
-  add_custom_command(TARGET example POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      "$<TARGET_FILE:llmintent::native>" "$<TARGET_FILE_DIR:example>")
-endif()
+add_executable(inspect main.cpp)
+target_link_libraries(inspect PRIVATE llmintent::native)
 ```
 
 ```cpp
 #include <llmintent.hpp>
 #include <iostream>
-
-int main() {
-    const auto edited = llmintent::patch({1, 2}, {4, 5}, {0});
-    const auto logits = llmintent::readout(edited, {1, 0, 0, 1});
-    std::cout << llmintent::summarize_logits(logits).top_index << '\n';
+int main(int argc, char** argv) {
+    if (argc != 2) return 1;
+    llmintent::Model model(argv[1], "auto");
+    std::cout << model.info() << '\n';
+    std::cout << model.run(R"({"text":"I hear music","capture":[{"layer":0,"site":"pattern","head":0}]})") << '\n';
+    std::cout << model.generate({1,2,3}, 4) << '\n';
+    std::cout << llmintent::call_tool("li_compile", R"({"text":"I hear music"})") << '\n';
 }
 ```
 
-## Call a Python tool
+The move-only Model owns the native handle. Calls on one handle are serialized. The C API in `llmintent.h` requires callers to release output and diagnostic strings with `li_string_free` and to release a model once after its last call. Rust and C++ `call_tool` now take the tool name and JSON arguments. Remove the interpreter argument used in rc2. The legacy C function ignores its reserved first parameter.
 
-Pass the path of a trusted Python executable, the name of a registered `li_` tool and a serialized JSON object. The bridge starts one process per call and sends JSON through standard input without invoking a shell. A successful call returns the tool's JSON payload. Errors surface as Rust I/O errors or C++ exceptions. Tools can load models, use configured endpoints or write files according to their normal behavior. Only invoke tools and arguments you trust.
+## Requests and measurements
 
-```rust
-let json = llmintent_native::call_tool("python", "li_compile", r#"{"text":"I hear a song"}"#)?;
+Provide one of `text` or `token_ids`. `top_k` sets the number of reported predictions. `target` requests a particular token's logit and probability. `logits`, `hidden` and `lens` enable full last-prompt logits, the final normalized hidden state and per-block predictions through the final norm and output head. Entropy is in nats. `max_new_tokens` enables greedy continuation with a KV cache. The default penalty is 1. Set `repetition_penalty` explicitly to reproduce a checkpoint's greedy repetition adjustment. The engine does not import sampling defaults from generation_config.json. Reported prompt scores are unadjusted.
+
+```json
+{
+  "token_ids": [1, 2, 3],
+  "capture": [{"layer": 0, "site": "z", "head": 0}],
+  "edits": [{"op": "ablate", "at": {"layer": 0, "site": "z", "head": 0}}],
+  "lens": true
+}
 ```
 
-```cpp
-auto json = llmintent::call_tool("python", "li_compile", R"({"text":"I hear a song"})");
-```
+Positions and layer, head and feature indices start at zero. Negative positions count from the end of the prompt. The default position is -1. Edits apply once at that prompt position in listed order, before capture. A head selects one contiguous head slice. `indices` selects features within that slice or within the full site when no head is given.
 
-Use `li_status` with `{}` to discover tools. For long-lived model sessions use the Python API or the stdio MCP server.
-
-## Numerical contract
-
-| Function | Behavior |
+| Site | Contents |
 | --- | --- |
-| `sso_score`, `cosine_intensity` | Semantic-structural orthogonality and absolute cosine similarity |
-| `entropy`, `kl_divergence` | Natural logs and a 1e-10 probability floor. Nonnegative inputs must sum to one within 1e-6. |
-| `summarize_logits` | Stable softmax, first maximum index, top probability and entropy |
-| `readout` | One vector times a bias-free vocabulary-by-hidden projection. Rust and C++ take flattened row-major weights. |
-| `steer`, `project_out` | Add a scaled direction or remove its one-dimensional projection. A zero projection direction leaves the input unchanged. |
-| `patch`, `ablate` | Edit zero-based feature indices. Rust uses `patch(state, None, indices)` for zero ablation. Empty indices leave the input unchanged. |
+| resid_pre, resid_mid, resid_post | Block input, residual after attention and block output |
+| q, k, v | Queries and keys after positional rotation where applicable, and values. Keys and values use KV head indices. |
+| pattern | Attention probabilities through the current position, one row per head |
+| z | Per-head weighted values before output projection |
+| attn_out | Projected attention update |
+| mlp, mlp_out | Activated intermediate neurons and projected MLP update |
 
-Inputs must be finite and rows nonempty. The C header defines error codes and buffer ownership. Rust returns `Result`, C++ throws standard exceptions and Python raises exceptions for invalid inputs.
+Edit operations are `ablate`, `scale`, `steer`, `project` and `patch`. Supply a full site or head vector in `values` for steering, projection and patching. An optional `coefficient` scales a steering vector, projection removal or scale edit. Patching replaces the selected entries. Pattern edits are applied literally without renormalization.
 
-### Migration from rc1
+### Controlled patch and localization
 
-Offline `Model.array()` now derives its synthetic inputs from a stable UTF-8 digest. The PCA benchmark evaluates reconstructions relative to the fitted mean. Regenerate old synthetic reference results before comparing them across processes or platforms. Pretrained weights are unchanged.
+```json
+{
+  "op": "experiment",
+  "clean": {"token_ids": [1, 2, 3]},
+  "corrupt": {"token_ids": [1, 4, 3]},
+  "target": 5,
+  "sites": [{"layer": 0, "site": "z", "head": 0}]
+}
+```
+
+The experiment runs both prompts, applies a recipient-to-self control, then transfers all named donor activations to the recipient together. Delta is the change in target logit relative to the corrupt run. Recovery divides delta by the clean-minus-corrupt gap and is null near zero. Use `"op":"scan"` with the same inputs to rank individual interventions by absolute logit change. Each scan adds the clean-minus-corrupt direction times `coefficient` (default 1) independently. `{"op":"graph"}` returns the decoder dataflow. Additional operations are `info`, `encode` with text and `decode` with token_ids.
+
+## Tool coverage and testing
+
+`li_mcp_catalog` lists the standalone tools. They include status, hardware, registry, intent compilation, region mapping, clause trajectories, F32 readout and model requests. `li_run` accepts `directory`, `device` and `request`. `li_readout` takes a flat state and flat row-major [vocab, hidden] weights. Native anatomy and trajectory results describe the lexical atlas. They are separate from measured model activations. Python-only research pipelines, third-party adapters and the full Python MCP server remain separate. Unsupported native tool names return an error.
+
+Set `LLMINTENT_TEST_GPU=1` to require hardware parity in Cargo tests. For an independent reference check, install the Python test dependencies and a Transformers version with Qwen3 support, then run `python scripts/check_native_models.py /path/to/llmintent-engine`. Supply local checkpoint directories and `--device gpu` for hardware comparisons. The comparison script is optional and runs outside the engine.

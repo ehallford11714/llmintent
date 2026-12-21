@@ -20,13 +20,11 @@ def check(prefix: Path) -> None:
 
         execute("cmake", "-S", root / "tests/native_consumer", "-B", "build",
                 f"-DCMAKE_PREFIX_PATH={prefix.as_posix()}",
-                f"-DLLMINTENT_PYTHON={Path(sys.executable).as_posix()}",
                 f"-DLLMINTENT_EXAMPLE={(SOURCE / 'tests/smoke.cpp').as_posix()}")
         execute("cmake", "--build", "build", "--config", "Release")
         execute("ctest", "--test-dir", "build", "-C", "Release", "--output-on-failure")
         execute("cargo", "run", "--manifest-path", SOURCE / "Cargo.toml",
-                "--locked", "--offline", "--target-dir", "rust-build",
-                "--example", "intervene", "--", sys.executable)
+                "--release", "--locked", "--offline", "--example", "intervene")
         execute(sys.executable, "-m", "pytest", "-o", "pythonpath=", "-q",
                 root / "tests/test_native.py")
 

@@ -58,14 +58,14 @@ The design rule is simple. First measure. Then intervene. Then compare against a
 
 ### Work across Windows, Linux and macOS
 
-Version **1.19.0rc2** ships Rust and C++17 source for CPU metrics, logit summaries, activation edits and a bridge to Python tools. The numerical routines work without Python. The full model stack remains in Python. The [native SDK guide](https://github.com/ehallford11714/llmintent/blob/main/docs/NATIVE.md) covers Ubuntu, Debian, WSL, Windows and macOS, with Cargo and CMake examples.
+Version **1.19.0rc3** adds standalone Rust and C++17 inference, generation, activation capture, interventions and controlled patch experiments on local SafeTensors models. Use the CPU or an OpenCL GPU for the dense projections. The SDK and `llmintent-engine` run without a Python interpreter. See the [native SDK guide](https://github.com/ehallford11714/llmintent/blob/main/docs/NATIVE.md) for supported architectures, devices, tool coverage and Cargo and CMake examples.
 
 ```sh
-python -m pip install "llmintent==1.19.0rc2"
+python -m pip install "llmintent==1.19.0rc3"
 python -m llmintent doctor
 ```
 
-Python installs require no native compiler. For optional native builds, install Rust and run `python -m llmintent.native build --out local-sdk`. The command prints the library path to pass to `llmintent.native.NativeEngine`.
+The Python package includes the native source. From a source checkout, run `cargo build --release --locked --manifest-path src/llmintent/native/Cargo.toml` to build the standalone executable and library. Python users can still use `python -m llmintent.native build --out local-sdk` to build the library for `llmintent.native.NativeEngine`.
 
 ### Read a prompt and a model
 
