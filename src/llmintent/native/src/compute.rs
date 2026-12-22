@@ -44,9 +44,10 @@ pub fn devices() -> Vec<Value> {
         .collect()
 }
 
-struct Gpu {
+pub(crate) struct Gpu {
+    pub(crate) kernels: std::collections::HashMap<String, Kernel>,
     context: Context,
-    queue: CommandQueue,
+    pub(crate) queue: CommandQueue,
     kernel: Kernel,
     name: String,
     max_alloc: u64,
@@ -62,10 +63,33 @@ impl Gpu {
         let context = Context::from_device(&device)?;
         #[allow(deprecated)]
         let queue = CommandQueue::create_default(&context, 0)?;
-        let program = Program::create_and_build_from_source(&context, SOURCE, "")
-            .map_err(|e| anyhow!("OpenCL program: {e}"))?;
+        let program = Program::create_and_build_from_source(
+            &context,
+            &format!("{SOURCE}\n{}", include_str!("decoder.cl")),
+            "",
+        )
+        .map_err(|e| anyhow!("OpenCL program: {e}"))?;
         let kernel = Kernel::create(&program, "project")?;
+        let mut kernels = std::collections::HashMap::new();
+        for name in [
+            "embedding",
+            "dense",
+            "normalize",
+            "unpack",
+            "rotary",
+            "remember",
+            "attention",
+            "mix_values",
+            "residual",
+            "activate",
+            "intervene",
+            "predict",
+            "report",
+        ] {
+            kernels.insert(name.to_owned(), Kernel::create(&program, name)?);
+        }
         Ok(Self {
+            kernels,
             context,
             queue,
             kernel,
@@ -74,7 +98,22 @@ impl Gpu {
         })
     }
 
-    fn upload(&self, v: &[f32]) -> Result<Buffer<f32>> {
+    pub(crate) fn alloc(&self, n: usize) -> Result<Buffer<f32>> {
+        ensure!(
+            n > 0 && n <= u32::MAX as usize && (n as u64) * 4 <= self.max_alloc,
+            "GPU scratch allocation exceeds device limit"
+        );
+        // All device buffers contain exactly n f32 values.
+        Ok(unsafe {
+            Buffer::create(
+                &self.context,
+                opencl3::memory::CL_MEM_READ_WRITE,
+                n,
+                ptr::null_mut(),
+            )?
+        })
+    }
+    pub(crate) fn upload(&self, v: &[f32]) -> Result<Buffer<f32>> {
         ensure!(
             !v.is_empty() && std::mem::size_of_val(v) as u64 <= self.max_alloc,
             "buffer exceeds GPU allocation limit"
@@ -112,8 +151,8 @@ impl Gpu {
 }
 
 pub struct Compute {
-    gpu: Option<Gpu>,
-    launches: Cell<u64>,
+    pub(crate) gpu: Option<Gpu>,
+    pub(crate) launches: Cell<u64>,
     fallback: Option<String>,
 }
 impl Compute {
@@ -159,10 +198,36 @@ enum Storage {
 pub(crate) struct Linear {
     storage: Storage,
     bias: Vec<f32>,
-    rows: usize,
-    cols: usize,
+    pub(crate) rows: usize,
+    pub(crate) cols: usize,
 }
 impl Linear {
+    pub(crate) fn row(&self, dev: &Compute, index: usize) -> Result<Vec<f32>> {
+        ensure!(index < self.rows, "row outside weight matrix");
+        let start = index * self.cols;
+        match &self.storage {
+            Storage::Host(w) => Ok(w[start..start + self.cols].to_vec()),
+            Storage::Gpu(w) => {
+                let mut row = vec![0.; self.cols];
+                let g = dev.gpu.as_ref().context("missing GPU")?;
+                // Validated row, blocking copy, packed bias excluded.
+                unsafe {
+                    g.queue
+                        .enqueue_read_buffer(w, CL_BLOCKING, start * 4, &mut row, &[])?;
+                }
+                Ok(row)
+            }
+        }
+    }
+    pub(crate) fn buffer(&self) -> Result<&Buffer<f32>> {
+        match &self.storage {
+            Storage::Gpu(b) => Ok(b),
+            _ => bail!("expected GPU weights"),
+        }
+    }
+    pub(crate) fn has_bias(&self) -> bool {
+        !self.bias.is_empty()
+    }
     pub fn new(device: &Compute, w: Vec<f32>, cols: usize, bias: Vec<f32>) -> Result<Self> {
         ensure!(
             cols > 0 && !w.is_empty() && w.len().is_multiple_of(cols),
@@ -171,7 +236,11 @@ impl Linear {
         let rows = w.len() / cols;
         ensure!(bias.is_empty() || bias.len() == rows, "bad bias width");
         let storage = match &device.gpu {
-            Some(g) => Storage::Gpu(g.upload(&w)?),
+            Some(g) => {
+                let mut packed = w;
+                packed.extend(&bias);
+                Storage::Gpu(g.upload(&packed)?)
+            }
             None => Storage::Host(w),
         };
         Ok(Self {

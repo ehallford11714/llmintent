@@ -1,4 +1,5 @@
 """Check the installed SDK and wheel together, without importing from src/."""
+import json
 import os
 from pathlib import Path
 from subprocess import run
@@ -6,6 +7,7 @@ import sys
 import tempfile
 
 from llmintent.native import LIBRARY, SOURCE
+from llmintent.mcp.server import MCP_TOOLS
 
 
 def check(prefix: Path) -> None:
@@ -15,6 +17,22 @@ def check(prefix: Path) -> None:
     if root / "src" in SOURCE.parents:
         raise RuntimeError("install a wheel first and remove src from PYTHONPATH")
     with tempfile.TemporaryDirectory(prefix="llmintent consumer ") as tmp:
+        engine = prefix / "bin" / ("llmintent-engine.exe" if os.name == "nt" else "llmintent-engine")
+        messages = [
+            {"jsonrpc": "2.0", "method": "initialize", "id": 1, "params": {"protocolVersion": "2025-06-18"}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "method": "tools/list", "id": 2},
+            {"jsonrpc": "2.0", "method": "tools/call", "id": 3,
+             "params": {"name": "li_compile", "arguments": {"text": "I hear a song"}}},
+        ]
+        response = run([engine, "mcp"], input="".join(json.dumps(m) + "\n" for m in messages),
+                       cwd=tmp, text=True, capture_output=True, check=True, encoding="utf-8")
+        init, catalog, result = [json.loads(line)["result"] for line in response.stdout.splitlines()]
+        assert init["serverInfo"]["name"] == "llmintent-native"
+        names = {tool["name"] for tool in catalog["tools"]}
+        assert names == {tool["name"] for tool in MCP_TOOLS} | {"li_run", "li_readout"}
+        assert "auditory" in json.loads(result["content"][0]["text"])["regions"]
+
         def execute(*args):
             run(args, cwd=tmp, check=True)
 

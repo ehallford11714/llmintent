@@ -211,6 +211,30 @@ pub unsafe extern "C" fn li_model_run(
     }
 }
 #[no_mangle]
+pub unsafe extern "C" fn li_model_tool(
+    model: *const Handle,
+    name: *const c_char,
+    request: *const c_char,
+    out: *mut *mut c_char,
+) -> i32 {
+    if !valid(model, 1) || request.is_null() || name.is_null() {
+        return Error::Pointer as i32;
+    }
+    unsafe {
+        respond(out, || {
+            let args = serde_json::from_slice(CStr::from_ptr(request).to_bytes())?;
+            let guard = (*model)
+                .lock()
+                .map_err(|_| anyhow::anyhow!("model unavailable after panic"))?;
+            Ok(Some(
+                guard
+                    .call_tool(CStr::from_ptr(name).to_str()?, &args)?
+                    .to_string(),
+            ))
+        })
+    }
+}
+#[no_mangle]
 pub unsafe extern "C" fn li_model_free(model: *mut Handle) {
     if !model.is_null() {
         status(|| {

@@ -3,6 +3,8 @@
 #include <cstdlib>
 #include <iostream>
 #include <limits>
+#include <regex>
+#include <set>
 
 static void check(bool ok) {
     if (!ok) throw std::runtime_error("LLMIntent numerical check failed");
@@ -36,6 +38,20 @@ int main(int argc, char** argv) {
     const char* path = argc > 1 ? argv[1] : std::getenv("LLMINTENT_TEST_MODEL");
     if (path) {
         Model model(path, argc > 2 ? argv[2] : "cpu");
+        const auto catalogue = call_tool("li_mcp_catalog");
+        const std::regex identifier("li_[a-z_]+");
+        std::set<std::string> tools;
+        for (std::sregex_iterator i(catalogue.begin(), catalogue.end(), identifier), end; i != end; ++i)
+            tools.insert(i->str());
+        check(tools.size() == 52);
+        for (const auto& tool : tools) {
+            const auto report = model.call_tool(tool,
+                R"({"text":"I want to hear a song and write music","state":[1,2],"weights":[1,2],"request":{"token_ids":[1,2]}})");
+            check(!report.empty() && report != "null");
+        }
+        const auto control = model.call_tool("li_transplant",
+            R"({"clean":[1,2,3],"corrupt":[3,2,1],"sites":[{"layer":0,"site":"z","head":0}]})");
+        check(control.find("\"identity_delta\":0.0") != std::string::npos);
         std::cout << model.info() << "\n";
         check(model.generate({1,2}, 2).find("generated_ids") != std::string::npos);
         try { model.run("{"); return 7; } catch (const std::runtime_error&) {}

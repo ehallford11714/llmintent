@@ -35,6 +35,7 @@ typedef struct li_model li_model;
  * Concurrent runs on a single live handle are serialized. */
 int32_t li_model_open(const char *directory, const char *device, li_model **model, char **error);
 int32_t li_model_run(const li_model *model, const char *request, char **out);
+int32_t li_model_tool(const li_model *model, const char *name, const char *arguments, char **out);
 void li_model_free(li_model *model);
 void li_string_free(char *result);
 #ifdef __cplusplus

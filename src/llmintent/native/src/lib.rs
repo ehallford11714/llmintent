@@ -1,16 +1,20 @@
-//! Offline LLMIntent primitives for one hidden state or vocabulary row at a time.
+//! Native LLMIntent decoder, intervention API, research tools and MCP server.
 //! Metrics use natural logs. No Python interpreter is loaded by these kernels.
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod analysis;
 mod compute;
+mod fixture;
 mod model;
 mod weights;
 pub use compute::{devices, Compute};
 pub use model::{Edit, Model, Request, Site};
 mod ffi;
+mod language;
+pub mod mcp;
+mod research;
 mod tools;
-pub use tools::{call_tool, compile_regions};
+pub use tools::{call_tool, compile_regions, tool_catalog};
 
 /// Numerical errors are reported before modifying a caller's activation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

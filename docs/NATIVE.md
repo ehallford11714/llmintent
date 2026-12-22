@@ -1,4 +1,4 @@
-# Native LLMIntent 1.19.0rc3
+# Native LLMIntent 1.19.0rc4
 
 Rust applications, C++17 applications and the `llmintent-engine` executable run locally without Python, PyTorch, a service or a model download. C++ links to the Rust shared library through a C ABI. All three interfaces use the same decoder, tokenizer and intervention logic.
 
@@ -59,7 +59,7 @@ Send one JSON object per line to `run`. The process reuses the weights and start
 * `gpu` selects the first OpenCL GPU. Use `gpu:N` to select a device listed by `devices`. Install the vendor's OpenCL runtime and driver. Explicit GPU requests fail when the requested device or allocation is unavailable.
 * `auto` tries the first GPU and reports the reason for a fallback to CPU if initialization fails. A later allocation failure is returned to the caller.
 
-GPU mode keeps projection weights in device memory. OpenCL runs attention projections, MLP projections and the vocabulary readout. Embedding lookup, normalization, attention softmax and mixing, cache management and interventions run on the CPU. Each projection transfers inputs and outputs. On short prompts and systems with high driver overhead, CPU can be faster. Inspect `model.compute` for the backend, GPU name, cumulative kernel dispatch count and fallback reason.
+GPU mode keeps the weights, scratch buffers and KV cache on the OpenCL device. The full forward pass runs there, including embeddings, learned positions or RoPE, normalization, grouped or fused attention, causal softmax, value mixing, MLP activations, residual updates and vocabulary projection. GPU kernels also apply activation edits, calculate entropy and top predictions, track the repetition mask and pick greedy tokens. The host orchestrates dispatches and handles tokenization, JSON, stopping decisions, research statistics and requested readbacks. F64 utility functions remain CPU routines. Use `model.decoder` to check for `opencl-resident` and `model.compute` for device, fallback reason and cumulative dispatch count. Large full-logit and capture requests increase transfer costs. GPU timing depends on device, prompt length and driver.
 
 ## Rust
 
@@ -147,8 +147,55 @@ Edit operations are `ablate`, `scale`, `steer`, `project` and `patch`. Supply a 
 
 The experiment runs both prompts, applies a recipient-to-self control, then transfers all named donor activations to the recipient together. Delta is the change in target logit relative to the corrupt run. Recovery divides delta by the clean-minus-corrupt gap and is null near zero. Use `"op":"scan"` with the same inputs to rank individual interventions by absolute logit change. Each scan adds the clean-minus-corrupt direction times `coefficient` (default 1) independently. `{"op":"graph"}` returns the decoder dataflow. Additional operations are `info`, `encode` with text and `decode` with token_ids.
 
-## Tool coverage and testing
+## Running native tools
 
-`li_mcp_catalog` lists the standalone tools. They include status, hardware, registry, intent compilation, region mapping, clause trajectories, F32 readout and model requests. `li_run` accepts `directory`, `device` and `request`. `li_readout` takes a flat state and flat row-major [vocab, hidden] weights. Native anatomy and trajectory results describe the lexical atlas. They are separate from measured model activations. Python-only research pipelines, third-party adapters and the full Python MCP server remain separate. Unsupported native tool names return an error.
+All 50 names in the LLMIntent Python MCP catalogue are callable through the native Rust and C++ APIs, plus `li_run` and `li_readout`. Each implementation runs in-process. Start the standalone MCP server with `llmintent-engine mcp`. It accepts newline-delimited JSON-RPC on stdin and supports tool discovery and calls, the atlas resource, and the anatomy report prompt. Use `li_install` for host configuration snippets. For example, configure a client with the following JSON and put the executable on PATH.
 
-Set `LLMINTENT_TEST_GPU=1` to require hardware parity in Cargo tests. For an independent reference check, install the Python test dependencies and a Transformers version with Qwen3 support, then run `python scripts/check_native_models.py /path/to/llmintent-engine`. Supply local checkpoint directories and `--device gpu` for hardware comparisons. The comparison script is optional and runs outside the engine.
+```json
+{"mcpServers":{"llmintent":{"command":"llmintent-engine","args":["mcp"]}}}
+```
+
+```sh
+echo '{}' | llmintent-engine call li_mcp_catalog
+echo '{"text":"I want to hear music and write a song"}' | llmintent-engine call li_motifs
+echo '{"directory":"/models/gpt2","device":"gpu","clean":"The capital of France is","corrupt":"The capital of Italy is","target":6342,"sites":[{"layer":4,"site":"z","head":1}]}' | llmintent-engine call li_transplant
+```
+
+Use a target ID from the checkpoint's tokenizer. Research tools accept `clean` and `corrupt` as strings, arrays of IDs or unedited decoder requests. Use `sites` to limit the blocks or heads under study. The default pair is a short sequence of IDs and its reversal. The default site list covers both residual updates at every layer. Sweeps may require many forward passes. For real data, supply `directory` and your prompts or bind a loaded model. Without a checkpoint, decoder experiments run on a deterministic two-layer fixture and label the result as a demonstration. `real: true` requires a checkpoint.
+
+### Reuse a model from Rust or C++
+
+In Rust, `llmintent_native::tool_catalog()` returns the native schemas and `llmintent_native::call_tool(name, arguments_json)` returns JSON. For a bound model use `model.call_tool("li_attention", &serde_json::json!({"layer":0,"head":0,"corrupt":[1,2,3]}))?`. A C++ application can run the same measurements with the following calls.
+
+```cpp
+llmintent::Model model("/models/gpt2", "gpu");
+auto heads = model.call_tool("li_attention", R"({"layer":0,"head":0,"corrupt":[1,2,3]})");
+auto report = model.call_tool("li_transplant", R"({"clean":[1,2,3],"corrupt":[3,2,1],"target":5,"sites":[{"layer":0,"site":"z","head":0}]})");
+```
+
+The corresponding C function is `li_model_tool`. Its return string follows the same ownership rules as `li_model_run`. A model keeps its device and weights for the lifetime of the handle. Captures and KV state are request-local.
+
+### What each group measures
+
+| Native tools | Output and interpretation |
+| --- | --- |
+| li_status, li_models, li_hardware, li_install, li_mcp_catalog | Runtime, model registry, available devices, client configuration and tool inventory |
+| li_compile, li_anatomy, li_trajectory, li_draft | Lexical region matches, depth bands, pairwise coactivation, transitions and reports. Supply a local checkpoint in `slm` for a generated draft. |
+| li_isolates, li_motifs, li_latent, li_tripartite_intent | Cue-based phrase types, sequential and typed motifs, inferred intent and mismatch flags. Use `backend: "native"` plus `directory` for a latent decoder trace. |
+| li_iv, li_groundtruth, li_pillars, li_open_problems | IV slope with bootstrap range, planted sparse circuit recovery, research pillars and open questions. Supply `samples` as rows of instrument, exposure and outcome. The default IV data are simulated. |
+| li_graph_ir, li_adapter, li_identify, li_hooks, li_pipeline, li_compile_experiment, li_mechcore, li_mechbench | Decoder graph, capabilities, hook discovery, controlled interventions and repeatability checks |
+| li_attention, li_internal_logits | Scaled query-key scores and output contributions, lens reports and optional SVG chart under `output_dir`. Existing charts are protected against overwrite. |
+| li_faithful, li_localize, li_scientist, li_iterate, li_self_repair, li_prompt_circuits | Ranked interchange and ablation effects, paired controls, subset recovery, backup sensitivity and Jaccard clustering across `prompts` |
+| li_dictionaries, li_modeldiff, li_steering, li_monitors | Matching pursuit on a supplied `dictionary` or empirical basis, shared and exclusive directions, steering and probe restoration. Supply `comparison_directory` for a second model with matching dimensions. |
+| li_cot, li_multimodal | Prefix patches, cached decoding checks and injection of already projected `vision_features` of hidden width. The default uses the donor embedding as a synthetic feature. |
+| li_shift, li_autopsy, li_surgery, li_excision, li_transplant, li_nodes, li_chunking | Distribution shifts, target readout pruning, isolated and joint interventions, neuron scoring and residual grafts |
+| li_agents, li_scope, li_combinations, li_high_value | List agents, run one by `name` or all via `run_all`, and combine measurements into suites |
+| li_run, li_readout | Decoder `request` and flat row-major F32 output projection |
+
+The native catalogue implements local workflows. Research tools use the native decoder and explicit numerical experiments. Their report schemas, fixtures and estimators can differ from Python. Native hooks operate on native models. External PyTorch and TensorFlow callbacks, automatic hub or SAE downloads and HTTP drafting endpoints require their separate integrations. Use local model directories and dictionary arrays here. A probe score, synthetic control or single prompt pair does not demonstrate generalization.
+
+## Testing
+
+Run `cargo test --release --locked` in the crate. Set `LLMINTENT_TEST_GPU=1` to require an OpenCL device and compare generation, edits and activations with CPU. To exercise all tools through an installed C++ consumer, generate a test model with `cargo run --release --locked --example fixture -- test-checkpoint`, then set `LLMINTENT_TEST_MODEL` to its absolute path before running CTest.
+
+For an independent reference check, install the Python test dependencies and a Transformers version with Qwen3 support, then run `python scripts/check_native_models.py /path/to/llmintent-engine`. Supply local checkpoint directories and `--device gpu` for hardware comparisons. The comparison script is optional and runs outside the engine.

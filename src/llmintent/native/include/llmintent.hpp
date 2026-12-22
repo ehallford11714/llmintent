@@ -108,6 +108,11 @@ public:
         return detail::response(rc, out);
     }
     std::string info() const { return run(R"({"op":"info"})"); }
+    std::string call_tool(const std::string& name, const std::string& args = "{}") const {
+        char* out = nullptr;
+        const auto rc = li_model_tool(handle_.get(), detail::checked(name), detail::checked(args), &out);
+        return detail::response(rc, out);
+    }
     std::string generate(const std::vector<uint32_t>& prompt, std::size_t count) const {
         std::string s = "{\"token_ids\":[";
         for (auto id : prompt) {

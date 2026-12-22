@@ -9,6 +9,7 @@ use std::{fs, path::Path};
 use tokenizers::Tokenizer;
 
 struct Norm {
+    resident: Option<opencl3::memory::Buffer<f32>>,
     scale: Vec<f32>,
     bias: Vec<f32>,
     eps: f32,
@@ -16,6 +17,7 @@ struct Norm {
 impl Norm {
     fn load(w: &mut Weights, name: &str, n: usize, eps: f32, gpt: bool) -> Result<Self> {
         Ok(Self {
+            resident: None,
             scale: w.take(&format!("{name}.weight"), &[n])?,
             bias: w.bias(name, n, gpt)?,
             eps,
@@ -66,6 +68,7 @@ struct Cache {
 /// Weights persist across calls. Every request starts with an independent KV cache.
 pub struct Model {
     pub(crate) dev: Compute,
+    resident: Option<inference::Resident>,
     kind: String,
     tokenizer: Option<Tokenizer>,
     embedding: Vec<f32>,
@@ -84,11 +87,40 @@ pub struct Model {
 }
 
 impl Model {
+    pub(crate) fn readout_row(&self, token: u32) -> Result<Vec<f32>> {
+        self.output.row(&self.dev, token as usize)
+    }
+    pub(crate) fn attention_contribution(
+        &self,
+        layer: usize,
+        head: usize,
+        z: &[f32],
+    ) -> Result<Vec<f32>> {
+        let dim = self.dim;
+        ensure!(
+            layer < self.layers.len() && head < self.heads && z.len() == dim,
+            "invalid head contribution"
+        );
+        let mut row = vec![0.; self.heads * dim];
+        row[head * dim..(head + 1) * dim].copy_from_slice(z);
+        let w = &self.layers[layer].output;
+        let result = w.apply(&self.dev, &row)?;
+        let baseline = w.apply(&self.dev, &vec![0.; row.len()])?;
+        Ok(result.iter().zip(baseline).map(|(x, y)| x - y).collect())
+    }
     pub fn load(dir: impl AsRef<Path>, device: &str) -> Result<Self> {
         let dir = dir.as_ref();
         let cfg: Value = serde_json::from_slice(
             &fs::read(dir.join("config.json")).context("cannot read config.json")?,
         )?;
+        Self::build(Some(dir), device, cfg, None)
+    }
+    /// Small deterministic offline demonstration, with no external checkpoint.
+    pub fn demo(device: &str) -> Result<Self> {
+        let (cfg, data) = crate::fixture::checkpoint();
+        Self::build(None, device, cfg, Some(data))
+    }
+    fn build(dir: Option<&Path>, device: &str, cfg: Value, data: Option<Vec<u8>>) -> Result<Self> {
         let kind = cfg["model_type"].as_str().context("missing model_type")?;
         let gpt = kind == "gpt2";
         ensure!(
@@ -184,8 +216,10 @@ impl Model {
             Value::Array(_) => serde_json::from_value(cfg["eos_token_id"].clone())?,
             n => vec![serde_json::from_value(n.clone())?],
         };
-        let tok = dir.join("tokenizer.json");
-        let tokenizer = if tok.is_file() {
+        let tokenizer = if let Some(tok) = dir
+            .map(|root| root.join("tokenizer.json"))
+            .filter(|p| p.is_file())
+        {
             let mut t = Tokenizer::from_file(tok).map_err(|e| anyhow!("tokenizer: {e}"))?;
             t.with_padding(None)
                 .with_truncation(None)
@@ -195,7 +229,10 @@ impl Model {
             None
         };
         let dev = Compute::new(device)?;
-        let mut w = Weights::load(dir)?;
+        let mut w = match data {
+            Some(bytes) => Weights::memory(&bytes)?,
+            None => Weights::load(dir.context("model directory missing")?)?,
+        };
         let embedding = w.take(
             if gpt {
                 "wte.weight"
@@ -286,7 +323,8 @@ impl Model {
                 down,
             });
         }
-        Ok(Self {
+        let mut model = Self {
+            resident: None,
             dev,
             kind: kind.to_owned(),
             tokenizer,
@@ -303,11 +341,13 @@ impl Model {
             context,
             vocab,
             eos,
-        })
+        };
+        model.prepare_device(cfg["tie_word_embeddings"].as_bool().unwrap_or(gpt))?;
+        Ok(model)
     }
     pub fn info(&self) -> Value {
         json!({"model_type":self.kind,"layers":self.layers.len(),"heads":self.heads,"kv_heads":self.kv,"head_dim":self.dim,
-        "hidden_size":self.width,"context":self.context,"vocab_size":self.vocab,"tokenizer":self.tokenizer.is_some(),"compute":self.dev.info()})
+        "hidden_size":self.width,"context":self.context,"vocab_size":self.vocab,"tokenizer":self.tokenizer.is_some(),"compute":self.dev.info(),"decoder":if self.resident.is_some(){"opencl-resident"}else{"cpu"}})
     }
     pub fn encode(&self, text: &str) -> Result<Vec<u32>> {
         let tok = self

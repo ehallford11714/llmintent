@@ -1,4 +1,7 @@
 use super::*;
+#[path = "gpu.rs"]
+mod gpu;
+pub(super) use gpu::Resident;
 use serde::{Deserialize, Serialize};
 
 /// Zero-based prompt position, with negative offsets from the end of the prompt.
@@ -56,8 +59,7 @@ fn one() -> f32 {
     1.
 }
 impl Edit {
-    fn apply(&self, x: &mut [f32]) -> Result<()> {
-        let n = x.len();
+    fn selection(&self, n: usize) -> Result<Vec<usize>> {
         let ids = self.indices.clone().unwrap_or_else(|| (0..n).collect());
         ensure!(
             !ids.is_empty() && ids.iter().all(|&i| i < n),
@@ -80,6 +82,24 @@ impl Edit {
         } else {
             ensure!(v.is_empty(), "unexpected values");
         }
+        ensure!(
+            matches!(op, "ablate" | "patch" | "scale" | "steer" | "project"),
+            "unknown edit {op}"
+        );
+        if op == "project" {
+            let denom = ids.iter().map(|&i| v[i].powi(2)).sum::<f32>();
+            ensure!(
+                denom > 0. && denom.is_finite(),
+                "invalid projection direction"
+            );
+        }
+        Ok(ids)
+    }
+    fn apply(&self, x: &mut [f32]) -> Result<()> {
+        let ids = self.selection(x.len())?;
+        let c = self.coefficient;
+        let v = &self.values;
+        let op = self.op.as_str();
         let projection = if op == "project" {
             let denom = ids.iter().map(|&i| v[i].powi(2)).sum::<f32>();
             ensure!(
@@ -294,6 +314,9 @@ impl Model {
         for s in req.capture.iter().chain(req.edits.iter().map(|e| &e.at)) {
             s.position(ids.len())?;
             ensure!(s.layer < self.layers.len(), "layer out of range");
+        }
+        if let Some(resident) = &self.resident {
+            return self.run_device(req, &ids, resident);
         }
         let mut trace = Trace {
             req,

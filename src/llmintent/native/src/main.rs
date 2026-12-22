@@ -4,6 +4,7 @@ use std::io::{self, BufRead, Read};
 fn main() -> Result<()> {
     let mut args = std::env::args_os().skip(1);
     match args.next().and_then(|x| x.into_string().ok()).as_deref() {
+        Some("mcp") => llmintent_native::mcp::serve()?,
         Some("devices") => println!("{}", serde_json::to_string(&devices())?),
         Some("run") => {
             let dir = args.next().context("missing model directory")?;
@@ -22,7 +23,9 @@ fn main() -> Result<()> {
                 llmintent_native::call_tool(name.to_str().context("expected name")?, &input)?
             );
         }
-        _ => bail!("usage: llmintent-engine devices | run DIR [cpu|gpu|gpu:N|auto] | call TOOL"),
+        _ => bail!(
+            "usage: llmintent-engine devices | mcp | run DIR [cpu|gpu|gpu:N|auto] | call TOOL"
+        ),
     }
     Ok(())
 }

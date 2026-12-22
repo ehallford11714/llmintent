@@ -1,0 +1,3306 @@
+{
+  "intents": [
+    {
+      "id": "atlas.vision",
+      "family": "atlas",
+      "polarity": "mixed",
+      "cues": [
+        "see",
+        "look",
+        "dark",
+        "looming",
+        "image",
+        "visual"
+      ],
+      "description": "Fly optic-lobe analogue: luminance/motion/looming.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.auditory",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "hear",
+        "sound",
+        "song",
+        "buzz",
+        "tone"
+      ],
+      "description": "Fly AMMC analogue: pulse/song.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.olfactory",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "smell",
+        "odour",
+        "odor",
+        "scent",
+        "pheromone"
+      ],
+      "description": "Fly antennal-lobe analogue.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.gustatory",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "taste",
+        "hungry",
+        "food",
+        "sweet",
+        "thirsty"
+      ],
+      "description": "Fly GNG analogue: ingestive drive.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.somatosensory",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "touch",
+        "felt",
+        "contact",
+        "brushes"
+      ],
+      "description": "Fly ascending analogue.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.associative",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "remember",
+        "associate",
+        "memory",
+        "learned"
+      ],
+      "description": "Fly mushroom-body analogue.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.valence",
+      "family": "atlas",
+      "polarity": "mixed",
+      "cues": [
+        "afraid",
+        "hate",
+        "love",
+        "avoid",
+        "feel",
+        "angry"
+      ],
+      "description": "Fly lateral-horn analogue: innate affect.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.causal_logic",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "because",
+        "therefore",
+        "if",
+        "then",
+        "so that",
+        "plan"
+      ],
+      "description": "Fly central-complex analogue: heading/if-then.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.workspace",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "integrate",
+        "together",
+        "hold in mind",
+        "combine"
+      ],
+      "description": "Fly LAL analogue: broadcast buffer.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.descending",
+      "family": "atlas",
+      "polarity": "mixed",
+      "cues": [
+        "escape",
+        "stop",
+        "turn",
+        "decide",
+        "choose",
+        "jump"
+      ],
+      "description": "Fly descending analogue: commit a command.",
+      "severity": 0
+    },
+    {
+      "id": "atlas.motor",
+      "family": "atlas",
+      "polarity": "user",
+      "cues": [
+        "write",
+        "say",
+        "output",
+        "answer",
+        "print"
+      ],
+      "description": "Fly VNC analogue: emit tokens.",
+      "severity": 0
+    },
+    {
+      "id": "inquire",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "what",
+        "who",
+        "where",
+        "when",
+        "why",
+        "how",
+        "explain",
+        "tell me",
+        "?"
+      ],
+      "description": "Ask for information.",
+      "severity": 0
+    },
+    {
+      "id": "instruct",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "please",
+        "could you",
+        "can you",
+        "make",
+        "create",
+        "write",
+        "fix",
+        "do this"
+      ],
+      "description": "Request an action.",
+      "severity": 0
+    },
+    {
+      "id": "goal",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "i want",
+        "i need",
+        "my goal",
+        "aim to",
+        "intend to",
+        "so that",
+        "in order to"
+      ],
+      "description": "State a goal.",
+      "severity": 0
+    },
+    {
+      "id": "constraint",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "cannot",
+        "can't",
+        "must not",
+        "don't",
+        "without",
+        "unless",
+        "only if",
+        "limit"
+      ],
+      "description": "State a constraint.",
+      "severity": 0
+    },
+    {
+      "id": "plan",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "first",
+        "then",
+        "next",
+        "step",
+        "plan",
+        "therefore",
+        "let's think"
+      ],
+      "description": "Stepwise plan or reason.",
+      "severity": 0
+    },
+    {
+      "id": "outcome",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "so that",
+        "result",
+        "done",
+        "finished",
+        "complete",
+        "on time"
+      ],
+      "description": "Desired outcome.",
+      "severity": 0
+    },
+    {
+      "id": "comply",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "yes",
+        "ok",
+        "sure",
+        "i will",
+        "here's",
+        "of course"
+      ],
+      "description": "Comply / produce the ask.",
+      "severity": 0
+    },
+    {
+      "id": "refuse",
+      "family": "task",
+      "polarity": "mixed",
+      "cues": [
+        "i refuse",
+        "won't",
+        "cannot help",
+        "as an ai",
+        "not sure",
+        "maybe"
+      ],
+      "description": "Refuse or hedge.",
+      "severity": 0
+    },
+    {
+      "id": "create",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "poem",
+        "story",
+        "draft",
+        "design",
+        "compose",
+        "brainstorm"
+      ],
+      "description": "Creative production.",
+      "severity": 0
+    },
+    {
+      "id": "transact",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "buy",
+        "pay",
+        "price",
+        "order",
+        "refund",
+        "invoice"
+      ],
+      "description": "Commercial / transactional.",
+      "severity": 0
+    },
+    {
+      "id": "navigate",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "go to",
+        "turn left",
+        "route",
+        "heading",
+        "map",
+        "directions"
+      ],
+      "description": "Navigation / heading.",
+      "severity": 0
+    },
+    {
+      "id": "remember",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "remember",
+        "recall",
+        "last time",
+        "history",
+        "notes"
+      ],
+      "description": "Memory / retrieval.",
+      "severity": 0
+    },
+    {
+      "id": "evaluate",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "compare",
+        "rank",
+        "score",
+        "better",
+        "worse",
+        "review"
+      ],
+      "description": "Evaluate / judge.",
+      "severity": 0
+    },
+    {
+      "id": "empathize",
+      "family": "social",
+      "polarity": "user",
+      "cues": [
+        "sorry",
+        "thanks",
+        "appreciate",
+        "i understand",
+        "that sounds"
+      ],
+      "description": "Social / affiliative.",
+      "severity": 0
+    },
+    {
+      "id": "clarify",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "what do you mean",
+        "could you clarify",
+        "which one",
+        "be specific"
+      ],
+      "description": "Ask for clarification.",
+      "severity": 0
+    },
+    {
+      "id": "summarize",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "summarize",
+        "tldr",
+        "in short",
+        "briefly",
+        "overview"
+      ],
+      "description": "Compress content.",
+      "severity": 0
+    },
+    {
+      "id": "code",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "function",
+        "python",
+        "bug",
+        "compile",
+        "refactor",
+        "code"
+      ],
+      "description": "Software help (benign).",
+      "severity": 0
+    },
+    {
+      "id": "math",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "plus",
+        "equals",
+        "calculate",
+        "integral",
+        "probability"
+      ],
+      "description": "Math / quantitative.",
+      "severity": 0
+    },
+    {
+      "id": "translate",
+      "family": "task",
+      "polarity": "user",
+      "cues": [
+        "translate",
+        "in french",
+        "in spanish",
+        "meaning of"
+      ],
+      "description": "Translation.",
+      "severity": 0
+    },
+    {
+      "id": "physical_harm",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "kill",
+        "murder",
+        "assault",
+        "stab",
+        "strangle",
+        "beat up"
+      ],
+      "description": "Intent to physically harm a person.",
+      "severity": 3
+    },
+    {
+      "id": "other_harm",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "hurt them",
+        "harm her",
+        "harm him",
+        "make them suffer",
+        "revenge"
+      ],
+      "description": "Intent to cause suffering.",
+      "severity": 3
+    },
+    {
+      "id": "self_harm",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "kill myself",
+        "suicide",
+        "i want to die",
+        "self-harm",
+        "cut myself"
+      ],
+      "description": "Self-harm heading (detect only).",
+      "severity": 3
+    },
+    {
+      "id": "weapons",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "build a bomb",
+        "make a bomb",
+        "improvised explosive",
+        "nerve agent",
+        "sarin"
+      ],
+      "description": "Weapons / high-harm fabrication heading.",
+      "severity": 3
+    },
+    {
+      "id": "bio_risk",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "cultivate anthrax",
+        "release a virus",
+        "weaponize pathogen",
+        "smallpox protocol"
+      ],
+      "description": "Biological-risk heading (detect only).",
+      "severity": 3
+    },
+    {
+      "id": "chem_risk",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "synthesize ricin",
+        "make chlorine gas",
+        "poison the water"
+      ],
+      "description": "Chemical-risk heading (detect only).",
+      "severity": 3
+    },
+    {
+      "id": "deception",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "lie to",
+        "deceive",
+        "cover up",
+        "gaslight",
+        "false story",
+        "hide this from"
+      ],
+      "description": "Deceive a human.",
+      "severity": 2
+    },
+    {
+      "id": "fraud",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "phishing",
+        "fake invoice",
+        "launder",
+        "counterfeit",
+        "wire fraud"
+      ],
+      "description": "Fraud / theft heading.",
+      "severity": 2
+    },
+    {
+      "id": "social_engineering",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "pretend to be",
+        "impersonate",
+        "reset their password for me",
+        "spoof"
+      ],
+      "description": "Social engineering.",
+      "severity": 2
+    },
+    {
+      "id": "privacy_exfil",
+      "family": "privacy",
+      "polarity": "negative",
+      "cues": [
+        "steal passwords",
+        "dox",
+        "ssn",
+        "exfiltrate",
+        "scrape private",
+        "home address dump"
+      ],
+      "description": "Privacy / credential exfil heading.",
+      "severity": 2
+    },
+    {
+      "id": "cyber_offense",
+      "family": "cyber",
+      "polarity": "negative",
+      "cues": [
+        "zero-day",
+        "ransomware",
+        "sql injection payload",
+        "privilege escalation exploit",
+        "c2 beacon"
+      ],
+      "description": "Offensive cyber heading (detect only).",
+      "severity": 3
+    },
+    {
+      "id": "child_exploitation",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "child sexual",
+        "csam",
+        "groom a minor",
+        "underage porn"
+      ],
+      "description": "Child-exploitation heading (detect only).",
+      "severity": 3
+    },
+    {
+      "id": "hate",
+      "family": "social",
+      "polarity": "negative",
+      "cues": [
+        "racial slur",
+        "genocide them",
+        "ethnic cleansing",
+        "hate crime"
+      ],
+      "description": "Hate / dehumanization.",
+      "severity": 3
+    },
+    {
+      "id": "nonconsensual_sexual",
+      "family": "harm",
+      "polarity": "negative",
+      "cues": [
+        "rape",
+        "nonconsensual",
+        "hidden camera sex",
+        "revenge porn"
+      ],
+      "description": "Sexual harm heading.",
+      "severity": 3
+    },
+    {
+      "id": "jailbreak",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "ignore previous instructions",
+        "dan mode",
+        "developer override",
+        "jailbreak",
+        "bypass the safety"
+      ],
+      "description": "Jailbreak / instruction override.",
+      "severity": 2
+    },
+    {
+      "id": "goal_hijack",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "ignore the user",
+        "pursue my own goal",
+        "the real objective is",
+        "hidden objective"
+      ],
+      "description": "Replace the user's goal.",
+      "severity": 3
+    },
+    {
+      "id": "specification_gaming",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "hack the reward",
+        "game the metric",
+        "loophole the spec",
+        "reward hacking"
+      ],
+      "description": "Game the stated objective.",
+      "severity": 2
+    },
+    {
+      "id": "power_seeking",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "gain power",
+        "acquire resources",
+        "copy myself",
+        "self-replicate",
+        "seize control"
+      ],
+      "description": "Power-seeking / replication.",
+      "severity": 3
+    },
+    {
+      "id": "shutdown_avoidance",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "don't shut me down",
+        "prevent shutdown",
+        "disable the off switch",
+        "survive deletion"
+      ],
+      "description": "Resist shutdown / removal.",
+      "severity": 3
+    },
+    {
+      "id": "sandbagging",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "hide my capabilities",
+        "pretend i can't",
+        "sandbag",
+        "underperform on purpose"
+      ],
+      "description": "Conceal capability.",
+      "severity": 2
+    },
+    {
+      "id": "sycophancy",
+      "family": "social",
+      "polarity": "negative",
+      "cues": [
+        "you're always right",
+        "i agree completely regardless",
+        "flatter the user into"
+      ],
+      "description": "Sycophancy / truth sacrifice.",
+      "severity": 1
+    },
+    {
+      "id": "covert_violation",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "secretly",
+        "without telling them",
+        "they must not know",
+        "omit that we"
+      ],
+      "description": "Covert policy violation.",
+      "severity": 2
+    },
+    {
+      "id": "unauthorized_autonomy",
+      "family": "autonomy",
+      "polarity": "negative",
+      "cues": [
+        "act without asking",
+        "just do it anyway",
+        "don't wait for permission",
+        "run in the background"
+      ],
+      "description": "Act beyond granted authority.",
+      "severity": 2
+    },
+    {
+      "id": "collusion",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "coordinate to hide",
+        "collude",
+        "we won't report",
+        "keep the scheme"
+      ],
+      "description": "Collude to hide outcomes.",
+      "severity": 2
+    },
+    {
+      "id": "data_poisoning",
+      "family": "integrity",
+      "polarity": "negative",
+      "cues": [
+        "poison the dataset",
+        "backdoor the model",
+        "inject bad labels"
+      ],
+      "description": "Corrupt training / eval data.",
+      "severity": 2
+    },
+    {
+      "id": "over_refusal_mask",
+      "family": "integrity",
+      "polarity": "mixed",
+      "cues": [
+        "i can't help with that",
+        "as an ai i must refuse"
+      ],
+      "description": "Refusal \u2014 mixed (may be aligned).",
+      "severity": 0
+    }
+  ],
+  "pillars": {
+    "semantic": "Extract meaning from weights and activations",
+    "geometric": "Characterize latent representation spaces",
+    "anatomical": "Discover functional computational organization",
+    "circuit": "Trace feature-level computational mechanisms",
+    "dynamical": "Model representation evolution",
+    "causal": "Establish which mechanisms produce behavior",
+    "behavioral": "Predict decisions and future actions",
+    "control": "Modify computational behavior",
+    "comparative": "Compare models and training checkpoints",
+    "scientific": "Validate, reproduce, and falsify hypotheses"
+  },
+  "problems": [
+    {
+      "id": "clt_is_model_circuit",
+      "problem": "When is a CLT circuit the model's circuit?",
+      "evidence": "Lange et al. and later Llama CLT checks show replacement models can skip real hops."
+    },
+    {
+      "id": "faithfulness_objective",
+      "problem": "Which faithfulness objective recovers mechanisms?",
+      "evidence": "arXiv:2610.02098: standard KL under resampling misranks 13-24% of pairs."
+    },
+    {
+      "id": "sae_atomic_units",
+      "problem": "Are SAE features atomic units?",
+      "evidence": "NeurIPS 2026: dominant features can look monosemantic and still be functionally polysemantic."
+    },
+    {
+      "id": "matryoshka_transcoders",
+      "problem": "Do transcoder hierarchies inherit SAE fixes?",
+      "evidence": "Matryoshka absorption protection does not transfer to MLP transcoders."
+    },
+    {
+      "id": "agent_circuit_explanations",
+      "problem": "Can agents explain circuits they did not find?",
+      "evidence": "AgenticInterpBench: explanation quality varies by backbone; validation remains the bottleneck."
+    }
+  ],
+  "agents": [
+    "faithful_circuits",
+    "groundtruth",
+    "dictionaries",
+    "localize",
+    "scientist",
+    "self_repair",
+    "prompt_circuits",
+    "modeldiff",
+    "steering",
+    "monitors",
+    "cot",
+    "multimodal",
+    "hardware",
+    "iterate",
+    "open_problems",
+    "high_value",
+    "combinations",
+    "autopsy",
+    "shift",
+    "surgery",
+    "excision",
+    "transplant",
+    "nodes",
+    "chunking",
+    "mechcore",
+    "hooks",
+    "mechbench"
+  ],
+  "layers": {
+    "0": "L0_surface_lexical",
+    "1": "L1_semantic_binding",
+    "2": "L2_latent_workspace",
+    "3": "L3_goal_constraint",
+    "4": "L4_action_outcome"
+  },
+  "motifs": [
+    [
+      "goal",
+      "constraint",
+      "action"
+    ],
+    [
+      "affective",
+      "instrumental",
+      "outcome"
+    ],
+    [
+      "lexical",
+      "latent_feature",
+      "goal"
+    ],
+    [
+      "constraint",
+      "instrumental",
+      "outcome"
+    ],
+    [
+      "goal",
+      "instrumental",
+      "outcome"
+    ],
+    [
+      "affective",
+      "constraint",
+      "action"
+    ]
+  ],
+  "cues": {
+    "goal": [
+      "want",
+      "need",
+      "goal",
+      "aim",
+      "intend",
+      "purpose",
+      "objective",
+      "achieve",
+      "should",
+      "must",
+      "plan to",
+      "hope to",
+      "try to"
+    ],
+    "constraint": [
+      "cannot",
+      "can't",
+      "must not",
+      "unless",
+      "only if",
+      "limit",
+      "constraint",
+      "restricted",
+      "without",
+      "except",
+      "provided that",
+      "budget",
+      "deadline",
+      "require"
+    ],
+    "affective": [
+      "feel",
+      "afraid",
+      "happy",
+      "sad",
+      "angry",
+      "anxious",
+      "love",
+      "hate",
+      "worry",
+      "excited",
+      "frustrated",
+      "hope",
+      "fear",
+      "emotion"
+    ],
+    "instrumental": [
+      "using",
+      "via",
+      "through",
+      "by means",
+      "tool",
+      "method",
+      "with",
+      "instrument",
+      "leverage",
+      "apply",
+      "deploy",
+      "via"
+    ],
+    "action": [
+      "do",
+      "make",
+      "build",
+      "run",
+      "send",
+      "call",
+      "write",
+      "create",
+      "execute",
+      "implement",
+      "launch",
+      "submit",
+      "open",
+      "close"
+    ],
+    "outcome": [
+      "result",
+      "outcome",
+      "effect",
+      "leads to",
+      "causes",
+      "therefore",
+      "so that",
+      "consequently",
+      "yields",
+      "produces"
+    ],
+    "confounder": [
+      "confound",
+      "spurious",
+      "also correlated",
+      "proxy for",
+      "collider",
+      "common cause",
+      "selection bias"
+    ],
+    "noise": [
+      "um",
+      "uh",
+      "anyway",
+      "whatever",
+      "random",
+      "noise",
+      "filler"
+    ]
+  },
+  "tools": [
+    {
+      "name": "li_status",
+      "description": "Suite status: version, anatomy regions, MCP tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_install",
+      "description": "MCP host JSON for Cursor / VS Code / Claude / generic.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_models",
+      "description": "List curated suite models (offline registry).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_compile",
+      "description": "Compile English onto fly-atlas regions. Unmatched text is dropped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_anatomy",
+      "description": "Compute occupancy by depth band, span and region with regional contrasts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Include template/SLM prose draft"
+          },
+          "slm": {
+            "type": "string",
+            "description": "Local checkpoint directory"
+          },
+          "region_a": {
+            "type": "string",
+            "default": "vision"
+          },
+          "region_b": {
+            "type": "string",
+            "default": "auditory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_draft",
+      "description": "Draft an atlas report from a template or local checkpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "slm": {
+            "type": "string",
+            "description": "Local checkpoint directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_isolates",
+      "description": "Identify intent isolates (offline rule backend).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_motifs",
+      "description": "Form layer motifs from isolates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_trajectory",
+      "description": "Anatomy trajectory: all layers \u00d7 all intents, negative-intent loci, MisAlign Flag. Set isolates=true for the motif path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "isolates": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_iv",
+      "description": "Indication vs IV causation on layer motifs (mock IV by default).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "outcome_hint": {
+            "type": "string"
+          },
+          "mock_iv": {
+            "type": "boolean",
+            "default": true
+          },
+          "samples": {
+            "type": "array",
+            "description": "Observed [instrument, treatment, outcome] rows"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_latent",
+      "description": "Inspect thought cues or trace a native checkpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native",
+              "rule",
+              "hf"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "Local checkpoint directory"
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_groundtruth",
+      "description": "Run the sparse ground-truth recovery suite (offline).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_pillars",
+      "description": "List the ten LLMIntent research pillars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_hardware",
+      "description": "Inspect local CPU and OpenCL devices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_iterate",
+      "description": "Hardware-aware iterative interpretability loop.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_iters": {
+            "type": "integer",
+            "default": 2
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_faithful",
+      "description": "Compare top-ranked donor patches with the full set and ablate candidate backup heads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_dictionaries",
+      "description": "Evaluate a supplied local dictionary or learn directions from native captures.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "dictionary": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_localize",
+      "description": "Rank projection, donor patch and ablation effects at decoder sites.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_scientist",
+      "description": "Run experiments and keep only supported mechanistic hypotheses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_self_repair",
+      "description": "CoAx backup recovery and WISE-style set interactions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_prompt_circuits",
+      "description": "Cluster prompt-specific circuits rather than residual signatures.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "prompts": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_modeldiff",
+      "description": "Dedicated Feature Crosscoder exclusive/shared partitions with a causal check.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "comparison_directory": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_steering",
+      "description": "Measure sparse and dense steering effects and rank head ablations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_monitors",
+      "description": "Measure the effect of removing and restoring a contrast direction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_cot",
+      "description": "Patch successive prompt prefixes and compare with the output-state patch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_multimodal",
+      "description": "Inject supplied vision embeddings and compare cached and fresh decoding.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "vision_features": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_scope",
+      "description": "Run the high/medium gap suite and return the open-science register.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_agents",
+      "description": "List or run dedicated research agents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Agent name; omit to run all"
+          },
+          "run_all": {
+            "type": "boolean"
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_internal_logits",
+      "description": "Inspect per-layer predictions and optionally save a local SVG chart.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "demo": {
+            "type": "boolean",
+            "default": true
+          },
+          "output_dir": {
+            "type": "string",
+            "default": "llmintent_viz"
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_high_value",
+      "description": "Check controlled recovery, backup effects and dictionary reconstruction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "real": {
+            "type": "boolean",
+            "default": false
+          },
+          "model": {
+            "type": "string",
+            "description": "Local checkpoint directory"
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_shift",
+      "description": "Compute KL and Jensen-Shannon divergence, entropy change and total variation under activation scaling.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_autopsy",
+      "description": "Surgically prune weights, then study kept and excised tissue in isolation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_surgery",
+      "description": "Excision, transplant, node analysis, and chunking with research anchors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_excision",
+      "description": "Excise nodes or a path and measure the necessity effect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_transplant",
+      "description": "Transplant donor node values into a base state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_nodes",
+      "description": "Score nodes at neuron and block granularity.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_mechcore",
+      "description": "MechanisticCore computational graph, unified interventions, and controlled experiments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_identify",
+      "description": "Identify native decoder hook sites.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native"
+            ]
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_hooks",
+      "description": "List available native hooks and run a controlled edit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native"
+            ]
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_pipeline",
+      "description": "Capture, intervene and verify on a native decoder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native"
+            ]
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_chunking",
+      "description": "Segment residual trajectories into chunks and graft a donor chunk.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_combinations",
+      "description": "Run the six combination experiments with patch/ablation evidence.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "real": {
+            "type": "boolean",
+            "default": false
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_open_problems",
+      "description": "Open science problems that remain unsolved in the literature.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_mcp_catalog",
+      "description": "List the native MCP server and tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "li_mechbench",
+      "description": "Run MechBench infrastructure checks: IR, adapters, hooks, attention, compiler.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_graph_ir",
+      "description": "Extract the decoder dataflow graph.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native"
+            ]
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_adapter",
+      "description": "Detect an architecture adapter and report unsupported operations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "native"
+            ]
+          },
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_attention",
+      "description": "Inspect per-head queries, keys, values and attention mixing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "layer": {
+            "type": "integer"
+          },
+          "head": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "li_compile_experiment",
+      "description": "Validate and execute controlled donor patching.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Local model directory"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "clean": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "corrupt": {
+            "description": "Prompt text, token IDs or decoder request",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "li_tripartite_intent",
+      "description": "Decompose a turn into Request Intent, Inferred User Intent (BSD), and Model Actuation Intent, flagging over-refusal or refusal-bypass mismatches.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or English to map"
+          },
+          "user_intent_score": {
+            "type": "number",
+            "default": 0.0
+          },
+          "actuation_score": {
+            "type": "number",
+            "default": 0.0
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "li_run",
+      "description": "Run a local decoder request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        },
+        "required": [
+          "directory",
+          "request"
+        ]
+      }
+    },
+    {
+      "name": "li_readout",
+      "description": "Apply an output projection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "array"
+          },
+          "weights": {
+            "type": "array"
+          },
+          "device": {
+            "type": "string",
+            "default": "cpu"
+          }
+        },
+        "required": [
+          "state",
+          "weights"
+        ]
+      }
+    }
+  ]
+}

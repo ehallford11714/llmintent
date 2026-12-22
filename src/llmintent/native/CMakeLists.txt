@@ -22,7 +22,8 @@ add_custom_command(OUTPUT ${products}
     COMMAND "${CARGO}" build --release --locked --target-dir "${target_dir}"
     WORKING_DIRECTORY "${crate}"
     DEPENDS Cargo.lock Cargo.toml build.rs src/lib.rs src/ffi.rs src/tools.rs
-            src/analysis.rs src/compute.rs src/main.rs src/weights.rs src/model.rs src/inference.rs src/catalog.json
+            src/mcp.rs src/research.rs src/measure.rs src/language.rs src/registry.json
+            src/fixture.rs src/gpu.rs src/decoder.cl src/analysis.rs src/compute.rs src/main.rs src/weights.rs src/model.rs src/inference.rs src/catalog.json
     VERBATIM)
 add_custom_target(llmintent_build ALL DEPENDS ${products})
 add_library(llmintent::native SHARED IMPORTED GLOBAL)

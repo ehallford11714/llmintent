@@ -1,11 +1,11 @@
 //! Built-in offline tools shared by all three native interfaces.
 use crate::{Compute, Model};
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{ensure, Result};
 use regex::Regex;
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::LazyLock};
 
-static CATALOG: LazyLock<Value> =
+pub(crate) static CATALOG: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("catalog.json")).unwrap());
 static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new("[a-z0-9][a-z0-9'-]*").unwrap());
 static CLAUSE: LazyLock<Regex> =
@@ -86,7 +86,7 @@ static ATLAS: LazyLock<Atlas> = LazyLock::new(|| {
         idf,
     }
 });
-fn clauses(raw: &str) -> Vec<&str> {
+pub(crate) fn clauses(raw: &str) -> Vec<&str> {
     let mut start = 0;
     let mut result = vec![];
     for m in CLAUSE.find_iter(raw) {
@@ -179,28 +179,62 @@ pub fn compile_regions(text: &str, floor: f64) -> Value {
     json!({"text":text,"hits":hits,"regions":regions,"dropped":dropped,"occupancy":occupancy,"notes":notes})
 }
 
-const TOOLS: &[&str] = &[
-    "li_status",
-    "li_hardware",
-    "li_models",
-    "li_compile",
-    "li_anatomy",
-    "li_trajectory",
-    "li_readout",
-    "li_run",
-    "li_mcp_catalog",
-];
+pub(crate) static REGISTRY: LazyLock<Value> =
+    LazyLock::new(|| serde_json::from_str(include_str!("registry.json")).unwrap());
+
+pub fn tool_catalog() -> &'static [Value] {
+    REGISTRY["tools"].as_array().unwrap()
+}
 pub fn call_tool(name: &str, arguments: &str) -> Result<String> {
-    let args: Value = serde_json::from_str(arguments)?;
+    Ok(dispatch(name, &serde_json::from_str(arguments)?, None)?.to_string())
+}
+impl Model {
+    pub fn call_tool(&self, name: &str, arguments: &Value) -> Result<Value> {
+        dispatch(name, arguments, Some(self))
+    }
+}
+fn catalog() -> Value {
+    let tools: Vec<_> = tool_catalog().iter().map(|x| &x["name"]).collect();
+    json!({"servers":[{"id":"llmintent","command":"llmintent-engine","args":["mcp"]}],"tools":tools,
+        "recommended_loop":["li_compile","li_identify","li_pipeline","li_scientist","li_draft"]})
+}
+fn install() -> Value {
+    let entry = json!({"command":"llmintent-engine","args":["mcp"]});
+    let standard = json!({"mcpServers":{"llmintent":entry}});
+    json!({"script":"llmintent-engine","catalog":catalog(),"hosts":{
+        "cursor":{"path":".cursor/mcp.json","config":standard},
+        "vscode":{"path":".vscode/mcp.json","config":{"servers":{"llmintent":{"type":"stdio","command":"llmintent-engine","args":["mcp"]}}}},
+        "claude_code":{"path":".mcp.json","config":standard},"generic":{"path":"mcp.json","config":standard}}})
+}
+fn hardware() -> Value {
+    let gpus = crate::devices();
+    json!({"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"threads":std::thread::available_parallelism().map(usize::from).ok(),
+        "device":if gpus.is_empty(){"cpu"}else{"gpu:0"},"gpus":gpus,"policy":"local checkpoints"})
+}
+pub(crate) fn dispatch(name: &str, args: &Value, bound: Option<&Model>) -> Result<Value> {
     ensure!(args.is_object(), "expected a JSON object");
-    let text = || args["text"].as_str().context("text required");
+    ensure!(
+        tool_catalog().iter().any(|t| t["name"] == name),
+        "unsupported native tool {name}"
+    );
+    ensure!(
+        args["endpoint"].is_null() && args["pull"] != true,
+        "native tools use local checkpoints and dictionaries"
+    );
     let device = args["device"].as_str().unwrap_or("cpu");
     let result = match name {
-        "li_mcp_catalog" => json!({"tools":TOOLS}),
-        "li_status" => json!({"native":true,"version":env!("CARGO_PKG_VERSION"),"tools":TOOLS,
-            "architectures":["gpt2","qwen2","qwen3","llama"]}),
-        "li_hardware" => json!({"os":std::env::consts::OS,"arch":std::env::consts::ARCH,
-            "threads":std::thread::available_parallelism().map(usize::from).ok(),"gpus":crate::devices()}),
+        "li_status" => {
+            json!({"name":"llmintent","native":true,"version":env!("CARGO_PKG_VERSION"),"tools":catalog()["tools"],
+            "regions":CATALOG["regions"].as_array().unwrap().iter().map(|r|&r["id"]).collect::<Vec<_>>(),
+            "architectures":["gpt2","qwen2","qwen3","llama"]})
+        }
+        "li_install" => install(),
+        "li_mcp_catalog" => catalog(),
+        "li_pillars" => REGISTRY["pillars"].clone(),
+        "li_hardware" => hardware(),
+        "li_open_problems" => {
+            json!({"agent":"open_problems","report":{"open_problems":REGISTRY["problems"]}})
+        }
         "li_models" => {
             let mut models = CATALOG["models"].clone();
             if let Some(f) = args["family"].as_str() {
@@ -211,32 +245,88 @@ pub fn call_tool(name: &str, arguments: &str) -> Result<String> {
             }
             models
         }
-        "li_compile" => compile_regions(text()?, args["floor"].as_f64().unwrap_or(0.18)),
-        "li_anatomy" => json!({"plan":compile_regions(text()?,0.18),"regions":CATALOG["regions"]}),
-        "li_trajectory" => {
-            let steps = clauses(text()?)
-                .into_iter()
-                .map(|s| compile_regions(s, 0.18))
-                .collect::<Vec<_>>();
-            let transitions = steps
-                .windows(2)
-                .map(|pair| json!({"from":pair[0]["regions"],"to":pair[1]["regions"]}))
-                .collect::<Vec<_>>();
-            json!({"steps":steps,"transitions":transitions})
-        }
+        "li_compile"
+        | "li_draft"
+        | "li_anatomy"
+        | "li_tripartite_intent"
+        | "li_isolates"
+        | "li_motifs"
+        | "li_iv"
+        | "li_trajectory"
+        | "li_latent" => crate::language::call(name, args)?,
         "li_readout" => {
-            let exec = Compute::new(device)?;
-            let state: Vec<f32> = serde_json::from_value(args["state"].clone())?;
+            let compute = Compute::new(device)?;
+            let x: Vec<f32> = serde_json::from_value(args["state"].clone())?;
             let w: Vec<f32> = serde_json::from_value(args["weights"].clone())?;
-            let scores = exec.readout(&state, &w)?;
-            json!({"logits":scores,"compute":exec.info()})
+            let scores = compute.readout(&x, &w)?;
+            json!({"logits":scores,"compute":compute.info()})
         }
-        "li_run" => Model::load(
-            args["directory"].as_str().context("directory required")?,
-            device,
-        )?
-        .execute(args["request"].clone())?,
-        _ => bail!("unsupported native tool {name}. See li_mcp_catalog"),
+        "li_agents" if args["name"].is_null() && args["run_all"] != true => {
+            json!({"agents":REGISTRY["agents"]})
+        }
+        "li_groundtruth" => crate::research::groundtruth(),
+        _ => {
+            let directory = args["directory"].as_str().or(args["model"].as_str());
+            let owned;
+            let model = if let Some(m) = bound {
+                ensure!(directory.is_none(), "model already loaded");
+                m
+            } else {
+                owned = if let Some(dir) = directory {
+                    Model::load(dir, device)?
+                } else {
+                    ensure!(
+                        name != "li_run" && args["real"] != true,
+                        "local directory required"
+                    );
+                    Model::demo(device)?
+                };
+                &owned
+            };
+            if name == "li_run" {
+                return model.execute(args["request"].clone());
+            }
+            if name == "li_agents" {
+                let agent = |s: &str| -> Result<Value> {
+                    ensure!(
+                        REGISTRY["agents"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .any(|n| n == s),
+                        "unknown agent {s}"
+                    );
+                    let tool = if s == "faithful_circuits" {
+                        "li_faithful".into()
+                    } else {
+                        format!("li_{s}")
+                    };
+                    let mut options = args.clone();
+                    options.as_object_mut().unwrap().remove("directory");
+                    options.as_object_mut().unwrap().remove("model");
+                    dispatch(&tool, &options, Some(model))
+                };
+                if let Some(s) = args["name"].as_str() {
+                    return agent(s);
+                }
+                let mut results = json!({});
+                for id in REGISTRY["agents"].as_array().unwrap() {
+                    let s = id.as_str().unwrap();
+                    results[s] = agent(s)?;
+                }
+                return Ok(json!({"results":results}));
+            }
+            let mut report = crate::research::run(model, name, args)?;
+            report["source"] = json!(if bound.is_some() {
+                "loaded model"
+            } else if directory.is_some() {
+                "local checkpoint"
+            } else {
+                "deterministic demonstration"
+            });
+            report["model"] = model.info();
+            report
+        }
     };
-    Ok(result.to_string())
+    Ok(result)
 }

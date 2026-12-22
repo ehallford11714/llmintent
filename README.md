@@ -58,10 +58,10 @@ The design rule is simple. First measure. Then intervene. Then compare against a
 
 ### Work across Windows, Linux and macOS
 
-Version **1.19.0rc3** adds standalone Rust and C++17 inference, generation, activation capture, interventions and controlled patch experiments on local SafeTensors models. Use the CPU or an OpenCL GPU for the dense projections. The SDK and `llmintent-engine` run without a Python interpreter. See the [native SDK guide](https://github.com/ehallford11714/llmintent/blob/main/docs/NATIVE.md) for supported architectures, devices, tool coverage and Cargo and CMake examples.
+Version **1.19.0rc4** adds standalone Rust and C++17 inference, generation, activation capture, interventions and controlled patch experiments on local SafeTensors models. The full decoder and greedy token selection can run on an OpenCL GPU. Rust, C++ and the standalone MCP server expose all 50 LLMIntent tool names, plus native inference and readout. Native research reports and external integrations differ from Python. The SDK and `llmintent-engine` run without a Python interpreter. See the [native SDK guide](https://github.com/ehallford11714/llmintent/blob/main/docs/NATIVE.md) for supported architectures, devices, tool coverage and Cargo and CMake examples.
 
 ```sh
-python -m pip install "llmintent==1.19.0rc3"
+python -m pip install "llmintent==1.19.0rc4"
 python -m llmintent doctor
 ```
 
