@@ -69,6 +69,8 @@ fn text_reports_and_observations() -> anyhow::Result<()> {
         "li_isolates",
         json!({"text":"I want coffee and I cannot wait"}),
     )?;
+    assert_eq!(r[0]["confidence"], 0.907);
+    assert_eq!(r[1]["confidence"], 0.907);
     assert_eq!(r[0]["typology"], "goal");
     assert_eq!(r[1]["typology"], "constraint");
     let r = run(

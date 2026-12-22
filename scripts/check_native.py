@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 from llmintent.native import LIBRARY, SOURCE
-from llmintent.mcp.server import MCP_TOOLS
+from llmintent.mcp.server import MCP_TOOLS, dispatch
 
 
 def check(prefix: Path) -> None:
@@ -32,6 +32,25 @@ def check(prefix: Path) -> None:
         names = {tool["name"] for tool in catalog["tools"]}
         assert names == {tool["name"] for tool in MCP_TOOLS} | {"li_run", "li_readout"}
         assert "auditory" in json.loads(result["content"][0]["text"])["regions"]
+
+        cases = [("li_pillars", {}), ("li_models", {}), ("li_agents", {})]
+        for text in ("I hear a song then see light", "I want music and I cannot wait",
+                     "A dark shape is looming. Then I hear a buzz.", ""):
+            cases.extend((name, {"text": text}) for name in
+                         ("li_compile", "li_tripartite_intent", "li_isolates"))
+        for name, args in cases:
+            output = run([engine, "call", name], input=json.dumps(args), text=True,
+                         encoding="utf-8", capture_output=True, check=True, cwd=tmp)
+            actual = json.loads(output.stdout)
+            expected = json.loads(json.dumps(dispatch(name, args)))
+            if name == "li_isolates":
+                for row in actual + expected:
+                    row.pop("rationale")
+            elif name in {"li_compile", "li_tripartite_intent"}:
+                key = "notes" if name == "li_compile" else "caveats"
+                actual.pop(key)
+                expected.pop(key)
+            assert actual == expected, (name, args, actual, expected)
 
         def execute(*args):
             run(args, cwd=tmp, check=True)

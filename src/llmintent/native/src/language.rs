@@ -11,7 +11,8 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::LazyLock};
 
 fn rounded(v: f64) -> f64 {
-    (v * 10000.).round() / 10000.
+    // Format the original binary value before decimal rounding, as in Python.
+    format!("{v:.4}").parse().unwrap()
 }
 fn matches(raw: &str, low: &str, cue: &str) -> bool {
     if !cue.is_ascii() {
@@ -182,7 +183,7 @@ fn isolates(text: &str) -> Vec<Value> {
             total += score;
         }
         let confidence = if best > 0. {
-            (0.4_f64 + 0.35 * best / total + 0.05 * best).min(0.95)
+            (0.4_f64 + 0.35 * (best / total) + 0.05 * best).min(0.95)
         } else if part.split_whitespace().count() <= 6 {
             label = "lexical";
             0.45
@@ -199,7 +200,7 @@ fn isolates(text: &str) -> Vec<Value> {
         let p = offset + text[offset..].find(part).unwrap_or_default();
         offset = p + part.len();
         rows.push(json!({"id":format!("text_{i}"),"kind":"text","label":part,"source":"rule","typology":label,
-            "span":[text[..p].chars().count(),text[..offset].chars().count()],"confidence":(confidence*1000.).round()/1000.,
+            "span":[text[..p].chars().count(),text[..offset].chars().count()],"confidence":format!("{confidence:.3}").parse::<f64>().unwrap(),
             "rationale":evidence.join(", "),"layer":layer,"layer_name":REGISTRY["layers"][layer.to_string()],
             "metadata":{"backend":"rule","text_len":text.chars().count()}}));
     }
